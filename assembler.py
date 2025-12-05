@@ -1,16 +1,17 @@
 import re
 import sys
 
-# COMMAND [IN_FILE] [OUT_FILE] [INSTANCE_NAME]
+# COMMAND [IN_FILE] [OUT_FILE]
 args = sys.argv
 
-if (len(args) < 4):
+if (len(args) < 3):
     raise Exception(
-        "Missing arguments. The command must be in the following format: [IN_FILE] [OUT_FILE] [INSTANCE_NAME]")
+        "Missing arguments. The command must be in the following format: [IN_FILE] [OUT_FILE]")
 
 in_file = args[1]
 out_file = args[2]
-instance_name = args[3]
+# Change this to the instance name in Model sim
+instance_name = "/id_memory/mem"
 
 
 INST_OP_CODES = {
@@ -157,11 +158,16 @@ with open(in_file, "r") as f:
             case _:
                 print("INVALID INSTRUCTION")
 
+ADDRESS_MAX = 2 ** 18
+
 with open(out_file, "w") as f:
     f.write("// instance=" + instance_name + "\n")
-    f.write("// format-mti addressradix-h dataradix-h version 1.0 wordsperline=1\n")
+    f.write("// format=mti addressradix=h dataradix=s version 1.0 wordsperline=1\n")
 
-    for index, line in enumerate(output, start=0):
+    for index in range(ADDRESS_MAX):
         address = format(index, "8x")
-        data = format(int(line, 2), "08x")
+        line = "0"
+        if (index < len(output)):
+            line = output[index]
+        data = format(int(line, 2), "032b")
         f.write(address + ": " + data + "\n")
