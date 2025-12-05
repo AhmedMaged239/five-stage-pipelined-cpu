@@ -1,0 +1,8 @@
+// instance=ix/ix
+// format-mti addressradix-h dataradix-h version 1.0 wordsperline=1
+       0: 29400000
+       1: d8000000
+       2: d8000000
+       3: 02640000
+       4: d8000000
+       5: c0000000
