@@ -1,6 +1,0 @@
-MOV R1, R2
-NOP
-NOP 
-ADD R1, R2, R3
-NOP
-HLT

@@ -1,0 +1,17 @@
+# ModelSim / QuestaSim generated files
+work/
+transcript
+*.wlf
+*.vstf
+*.mpf
+*.mti
+_info/
+vsim.wlf
+*.ucdb
+
+# VS Code local settings
+.vscode/
+
+# OS generated junk
+.DS_Store
+Thumbs.db
