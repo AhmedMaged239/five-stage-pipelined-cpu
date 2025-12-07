@@ -15,3 +15,5 @@ vsim.wlf
 # OS generated junk
 .DS_Store
 Thumbs.db
+# do file
+run.do
