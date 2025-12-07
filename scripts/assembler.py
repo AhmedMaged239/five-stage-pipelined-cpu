@@ -11,7 +11,7 @@ if (len(args) < 3):
 in_file = args[1]
 out_file = args[2]
 # Change this to the instance name in Model sim
-instance_name = "/id_memory/mem"
+instance_name = "/cpu/id_memory_inst/mem"
 
 
 INST_OP_CODES = {
@@ -92,6 +92,8 @@ with open(in_file, "r") as f:
     lines = f.readlines()
 
     for line in lines:
+        if (line.startswith("--")):
+            continue
 
         sections = re.findall(r"\w+", line)
         sections = [item.lower() for item in sections]
@@ -166,7 +168,7 @@ with open(out_file, "w") as f:
 
     for index in range(ADDRESS_MAX):
         address = format(index, "8x")
-        line = "0"
+        line = output_instruction(INST_OP_CODES["nop"])
         if (index < len(output)):
             line = output[index]
         data = format(int(line, 2), "032b")
