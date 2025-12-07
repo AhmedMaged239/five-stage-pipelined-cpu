@@ -155,8 +155,8 @@ WriteOutput<= '1' WHEN OpCode=OUT_OP
 IsSwap<= '1' WHEN OpCode=SWAP_OP
         ELSE '0';
 
-SPWrite<='0' WHEN OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
-        ELSE '1';
+SPWrite<='1' WHEN OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
+        ELSE '0';
 
 isINTSignal<='1' WHEN OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
     ELSE '0';
