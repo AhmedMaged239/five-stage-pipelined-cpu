@@ -13,6 +13,8 @@ entity ControlUnit is
             MemoryRead:out std_logic;
             MemoryWrite:out std_logic;
             SPDir:out std_logic;
+            IsINT:out std_logic;
+            IsRet:out std_logic;
             -- Execute
             Jump:out std_logic;
             BranchType:out std_logic_vector(1 downto 0);
@@ -26,14 +28,12 @@ entity ControlUnit is
             RemoveFreeze:out std_logic;
             HltFreeze:out std_logic;
             -- WriteBack
+            SPWrite:out std_logic;
             MemToReg:out std_logic_vector(1 downto 0);
             RegWrite:out std_logic;
             -- SPInc:out std_logic ;
             WriteOutput:out std_logic;
-            IsSwap : out std_logic;
-            SPWrite:out std_logic;
-            IsINT:out std_logic;
-            IsRet:out std_logic
+            IsSwap : out std_logic
         );
 end entity;
 
@@ -155,7 +155,7 @@ WriteOutput<= '1' WHEN OpCode=OUT_OP
 IsSwap<= '1' WHEN OpCode=SWAP_OP
         ELSE '0';
 
-SPWrite<='1' WHEN OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
+SPWrite<='1' WHEN OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=RET_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
         ELSE '0';
 
 isINTSignal<='1' WHEN OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
