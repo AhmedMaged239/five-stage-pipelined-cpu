@@ -138,7 +138,7 @@ with open(in_file, "r") as f:
                     output.append(get_immediate(operand2))
                 else:
                     output.append(output_instruction(
-                        [INST_OP_CODES[instruction], get_reg(operand1), get_reg(operand2)]))
+                        [INST_OP_CODES[instruction], get_reg(operand2), get_reg(operand1)]))
             case 4:
                 instruction, operand1, operand2, operand3 = sections
 

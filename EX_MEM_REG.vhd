@@ -1,131 +1,131 @@
 library IEEE;
-use IEEE.std_logic_1164.all;
-use IEEE.numeric_std.all;
-entity EX_MEM_REG is 
-    port(
-        clk:in std_logic;
-        EX_MEM_Write:in std_logic;
+  use IEEE.std_logic_1164.all;
+  use IEEE.numeric_std.all;
 
-        PCchosen_in:in std_logic_vector(31 downto 0);
-        OLD_SP_in:in std_logic_vector(31 downto 0);
-        IN_in:in std_logic_vector(31 downto 0);
-        ALU_RESULT_in: in std_logic_vector(31 downto 0); 
-        ReadData2_in: in std_logic_vector(31 downto 0); 
-       
-        ReadAddress1_in:in std_logic_vector(2 downto 0);
-        writeAddress_in: in std_logic_vector(2 downto 0);
-        INTindex_in:in std_logic_vector(1 downto 0); 
-        
-        IsRetINT_in:in std_logic;
-        ChooseZero_in:in std_logic;
-        CallOrINT_in:in std_logic;
-        AddressType_in:in std_logic_vector(1 downto 0);
-        MemoryRead_in:in std_logic;
-        MemoryWrite_in:in std_logic;
-        SPDir_in:in std_logic;
-        SPWrite_in:in std_logic;
-        IsINT_in:in std_logic;
-        IsRet_in:in std_logic;
-        MemToReg_in:in std_logic_vector(1 downto 0);
-        RegWrite_in:in std_logic;
-        WriteOutput_in:in std_logic;
-        IsSwap_in : in std_logic;
+entity EX_MEM_REG is
+  port (
+    clk              : in  std_logic;
+    EX_MEM_Write     : in  std_logic;
 
-        PCchosen_out:out std_logic_vector(31 downto 0);
-        OLD_SP_out:out std_logic_vector(31 downto 0);
-        IN_out:out std_logic_vector(31 downto 0);
-        ALU_RESULT_out: out std_logic_vector(31 downto 0); 
-        ReadData2_out: out std_logic_vector(31 downto 0); 
-        
-        ReadAddress1_out:out std_logic_vector(2 downto 0);
-        writeAddress_out: out std_logic_vector(2 downto 0);
-        INTindex_out:out std_logic_vector(1 downto 0); 
-        
-        IsRetINT_out:out std_logic;
-        ChooseZero_out:out std_logic;
-        CallOrINT_out:out std_logic;
-        AddressType_out:out std_logic_vector(1 downto 0);
-        MemoryRead_out:out std_logic;
-        MemoryWrite_out:out std_logic;
-        SPDir_out:out std_logic;
-        SPWrite_out:out std_logic;
-        IsINT_out:out std_logic;
-        IsRet_out:out std_logic;
-        MemToReg_out:out std_logic_vector(1 downto 0);
-        RegWrite_out:out std_logic;
-        WriteOutput_out:out std_logic;
-        IsSwap_out : out std_logic
-    );
+    PCchosen_in      : in  std_logic_vector(31 downto 0);
+    OLD_SP_in        : in  std_logic_vector(31 downto 0);
+    IN_in            : in  std_logic_vector(31 downto 0);
+    ALU_RESULT_in    : in  std_logic_vector(31 downto 0);
+    ReadData2_in     : in  std_logic_vector(31 downto 0);
+
+    ReadAddress1_in  : in  std_logic_vector(2 downto 0);
+    writeAddress_in  : in  std_logic_vector(2 downto 0);
+    INTindex_in      : in  std_logic_vector(1 downto 0);
+
+    IsRetINT_in      : in  std_logic;
+    ChooseZero_in    : in  std_logic;
+    CallOrINT_in     : in  std_logic;
+    AddressType_in   : in  std_logic_vector(1 downto 0);
+    MemoryRead_in    : in  std_logic;
+    MemoryWrite_in   : in  std_logic;
+    SPDir_in         : in  std_logic;
+    SPWrite_in       : in  std_logic;
+    IsINT_in         : in  std_logic;
+    IsRet_in         : in  std_logic;
+    MemToReg_in      : in  std_logic_vector(1 downto 0);
+    RegWrite_in      : in  std_logic;
+    WriteOutput_in   : in  std_logic;
+    IsSwap_in        : in  std_logic;
+
+    PCchosen_out     : out std_logic_vector(31 downto 0);
+    OLD_SP_out       : out std_logic_vector(31 downto 0);
+    IN_out           : out std_logic_vector(31 downto 0);
+    ALU_RESULT_out   : out std_logic_vector(31 downto 0);
+    ReadData2_out    : out std_logic_vector(31 downto 0);
+
+    ReadAddress1_out : out std_logic_vector(2 downto 0);
+    writeAddress_out : out std_logic_vector(2 downto 0);
+    INTindex_out     : out std_logic_vector(1 downto 0);
+
+    IsRetINT_out     : out std_logic;
+    ChooseZero_out   : out std_logic;
+    CallOrINT_out    : out std_logic;
+    AddressType_out  : out std_logic_vector(1 downto 0);
+    MemoryRead_out   : out std_logic;
+    MemoryWrite_out  : out std_logic;
+    SPDir_out        : out std_logic;
+    SPWrite_out      : out std_logic;
+    IsINT_out        : out std_logic;
+    IsRet_out        : out std_logic;
+    MemToReg_out     : out std_logic_vector(1 downto 0);
+    RegWrite_out     : out std_logic;
+    WriteOutput_out  : out std_logic;
+    IsSwap_out       : out std_logic
+  );
 end entity;
 
 architecture EXMEMReg of EX_MEM_REG is
-    signal reg_PCchosen, reg_OLD_SP, reg_IN, reg_ALU_RESULT, reg_ReadData2: std_logic_vector(31 downto 0);
-    signal reg_INTindex_2: std_logic_vector(1 downto 0);
-    
-    signal reg_ReadAddress1, reg_writeAddress : std_logic_vector(2 downto 0);
+  signal reg_PCchosen, reg_OLD_SP, reg_IN, reg_ALU_RESULT, reg_ReadData2 : std_logic_vector(31 downto 0) := (others => '0');
+  signal reg_INTindex_2                                                  : std_logic_vector(1 downto 0)  := "00";
 
-    signal reg_IsRetINT, reg_ChooseZero, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, 
-           reg_SPWrite, reg_IsINT, reg_IsRet, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic;
-           
-    signal reg_AddressType, reg_MemToReg : std_logic_vector(1 downto 0);
+  signal reg_ReadAddress1, reg_writeAddress : std_logic_vector(2 downto 0) := "000";
+
+  signal reg_IsRetINT, reg_ChooseZero, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, reg_SPWrite, reg_IsINT, reg_IsRet, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic := '0';
+
+  signal reg_AddressType, reg_MemToReg : std_logic_vector(1 downto 0) := "00";
 
 begin
-    process(clk)
-    begin
-        if(rising_edge(clk)) then 
-            if(EX_MEM_Write = '1') then 
-                reg_PCchosen    <= PCchosen_in;
-                reg_OLD_SP      <= OLD_SP_in;
-                reg_IN          <= IN_in;
-                reg_ALU_RESULT  <= ALU_RESULT_in;
-                reg_ReadData2   <= ReadData2_in;
-                reg_INTindex_2 <= INTindex_in; 
-                
-                reg_ReadAddress1 <= ReadAddress1_in;
-                reg_writeAddress <= writeAddress_in;
+  process (clk)
+  begin
+    if (rising_edge(clk)) then
+      if (EX_MEM_Write = '1') then
+        reg_PCchosen <= PCchosen_in;
+        reg_OLD_SP <= OLD_SP_in;
+        reg_IN <= IN_in;
+        reg_ALU_RESULT <= ALU_RESULT_in;
+        reg_ReadData2 <= ReadData2_in;
+        reg_INTindex_2 <= INTindex_in;
 
-                reg_IsRetINT    <= IsRetINT_in;
-                reg_ChooseZero  <= ChooseZero_in;
-                reg_CallOrINT   <= CallOrINT_in;
-                reg_MemoryRead  <= MemoryRead_in;
-                reg_MemoryWrite <= MemoryWrite_in;
-                reg_SPDir       <= SPDir_in;
-                reg_SPWrite     <= SPWrite_in;
-                reg_IsINT       <= IsINT_in;
-                reg_IsRet       <= IsRet_in;
-                reg_RegWrite    <= RegWrite_in;
-                reg_WriteOutput <= WriteOutput_in;
-                reg_IsSwap      <= IsSwap_in;
-                
-                reg_AddressType <= AddressType_in;
-                reg_MemToReg    <= MemToReg_in;
-            end if;
-        end if;
-    end process;
+        reg_ReadAddress1 <= ReadAddress1_in;
+        reg_writeAddress <= writeAddress_in;
 
-    PCchosen_out    <= reg_PCchosen;
-    OLD_SP_out      <= reg_OLD_SP;
-    IN_out          <= reg_IN;
-    ALU_RESULT_out  <= reg_ALU_RESULT;
-    ReadData2_out   <= reg_ReadData2;   
-    INTindex_out    <= reg_INTindex_2; 
-    
-    ReadAddress1_out <= reg_ReadAddress1;
-    writeAddress_out <= reg_writeAddress;
+        reg_IsRetINT <= IsRetINT_in;
+        reg_ChooseZero <= ChooseZero_in;
+        reg_CallOrINT <= CallOrINT_in;
+        reg_MemoryRead <= MemoryRead_in;
+        reg_MemoryWrite <= MemoryWrite_in;
+        reg_SPDir <= SPDir_in;
+        reg_SPWrite <= SPWrite_in;
+        reg_IsINT <= IsINT_in;
+        reg_IsRet <= IsRet_in;
+        reg_RegWrite <= RegWrite_in;
+        reg_WriteOutput <= WriteOutput_in;
+        reg_IsSwap <= IsSwap_in;
 
-    IsRetINT_out    <= reg_IsRetINT;
-    ChooseZero_out  <= reg_ChooseZero;
-    CallOrINT_out   <= reg_CallOrINT;
-    AddressType_out <= reg_AddressType;
-    MemoryRead_out  <= reg_MemoryRead;
-    MemoryWrite_out <= reg_MemoryWrite;
-    SPDir_out       <= reg_SPDir;
-    SPWrite_out     <= reg_SPWrite;
-    IsINT_out       <= reg_IsINT;
-    IsRet_out       <= reg_IsRet;
-    MemToReg_out    <= reg_MemToReg;
-    RegWrite_out    <= reg_RegWrite;
-    WriteOutput_out <= reg_WriteOutput;
-    IsSwap_out      <= reg_IsSwap;
+        reg_AddressType <= AddressType_in;
+        reg_MemToReg <= MemToReg_in;
+      end if;
+    end if;
+  end process;
 
-end architecture EXMEMReg;
+  PCchosen_out   <= reg_PCchosen;
+  OLD_SP_out     <= reg_OLD_SP;
+  IN_out         <= reg_IN;
+  ALU_RESULT_out <= reg_ALU_RESULT;
+  ReadData2_out  <= reg_ReadData2;
+  INTindex_out   <= reg_INTindex_2;
+
+  ReadAddress1_out <= reg_ReadAddress1;
+  writeAddress_out <= reg_writeAddress;
+
+  IsRetINT_out    <= reg_IsRetINT;
+  ChooseZero_out  <= reg_ChooseZero;
+  CallOrINT_out   <= reg_CallOrINT;
+  AddressType_out <= reg_AddressType;
+  MemoryRead_out  <= reg_MemoryRead;
+  MemoryWrite_out <= reg_MemoryWrite;
+  SPDir_out       <= reg_SPDir;
+  SPWrite_out     <= reg_SPWrite;
+  IsINT_out       <= reg_IsINT;
+  IsRet_out       <= reg_IsRet;
+  MemToReg_out    <= reg_MemToReg;
+  RegWrite_out    <= reg_RegWrite;
+  WriteOutput_out <= reg_WriteOutput;
+  IsSwap_out      <= reg_IsSwap;
+
+end architecture;
