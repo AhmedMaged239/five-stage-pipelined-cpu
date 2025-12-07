@@ -38,135 +38,121 @@ entity ControlUnit is
 end entity;
 
 architecture CU of ControlUnit is
-constant ADD_OP    : std_logic_vector(4 downto 0) := "00000";
-constant SUB_OP    : std_logic_vector(4 downto 0) := "00001";
-constant AND_OP    : std_logic_vector(4 downto 0) := "00010";
-constant SWAP_OP   : std_logic_vector(4 downto 0) := "00011";
-constant NOT_OP    : std_logic_vector(4 downto 0) := "00100";
-constant MOV_OP    : std_logic_vector(4 downto 0) := "00101";
-constant INC_OP    : std_logic_vector(4 downto 0) := "00110";
-constant IADD_OP   : std_logic_vector(4 downto 0) := "00111";
-constant LDD_OP    : std_logic_vector(4 downto 0) := "01000";
-constant STD_OP    : std_logic_vector(4 downto 0) := "01001";
-constant LDM_OP    : std_logic_vector(4 downto 0) := "01010";
-constant PUSH_OP   : std_logic_vector(4 downto 0) := "01011";
-constant POP_OP    : std_logic_vector(4 downto 0) := "01100";
-constant OUT_OP    : std_logic_vector(4 downto 0) := "01101";
-constant IN_OP     : std_logic_vector(4 downto 0) := "01110";
-constant JZ_OP     : std_logic_vector(4 downto 0) := "01111";
-constant JN_OP     : std_logic_vector(4 downto 0) := "10000";
-constant JC_OP     : std_logic_vector(4 downto 0) := "10001";
-constant JMP_OP    : std_logic_vector(4 downto 0) := "10010";
-constant CALL_OP   : std_logic_vector(4 downto 0) := "10011";
-constant RTI_OP    : std_logic_vector(4 downto 0) := "10100";
-constant INT_M1_OP : std_logic_vector(4 downto 0) := "10101";
-constant INT_M2_OP : std_logic_vector(4 downto 0) := "10110";
-constant INT_M3_OP : std_logic_vector(4 downto 0) := "10111";
-constant HLT_OP    : std_logic_vector(4 downto 0) := "11000";
-constant SETC_OP   : std_logic_vector(4 downto 0) := "11001";
-constant RET_OP    : std_logic_vector(4 downto 0) := "11010";
-constant NOP_OP    : std_logic_vector(4 downto 0) := "11011";
-signal isINTSignal: std_logic;
-signal isRetSignal: std_logic;
+  constant ADD_OP    : std_logic_vector(4 downto 0) := "00000";
+  constant SUB_OP    : std_logic_vector(4 downto 0) := "00001";
+  constant AND_OP    : std_logic_vector(4 downto 0) := "00010";
+  constant SWAP_OP   : std_logic_vector(4 downto 0) := "00011";
+  constant NOT_OP    : std_logic_vector(4 downto 0) := "00100";
+  constant MOV_OP    : std_logic_vector(4 downto 0) := "00101";
+  constant INC_OP    : std_logic_vector(4 downto 0) := "00110";
+  constant IADD_OP   : std_logic_vector(4 downto 0) := "00111";
+  constant LDD_OP    : std_logic_vector(4 downto 0) := "01000";
+  constant STD_OP    : std_logic_vector(4 downto 0) := "01001";
+  constant LDM_OP    : std_logic_vector(4 downto 0) := "01010";
+  constant PUSH_OP   : std_logic_vector(4 downto 0) := "01011";
+  constant POP_OP    : std_logic_vector(4 downto 0) := "01100";
+  constant OUT_OP    : std_logic_vector(4 downto 0) := "01101";
+  constant IN_OP     : std_logic_vector(4 downto 0) := "01110";
+  constant JZ_OP     : std_logic_vector(4 downto 0) := "01111";
+  constant JN_OP     : std_logic_vector(4 downto 0) := "10000";
+  constant JC_OP     : std_logic_vector(4 downto 0) := "10001";
+  constant JMP_OP    : std_logic_vector(4 downto 0) := "10010";
+  constant CALL_OP   : std_logic_vector(4 downto 0) := "10011";
+  constant RTI_OP    : std_logic_vector(4 downto 0) := "10100";
+  constant INT_M1_OP : std_logic_vector(4 downto 0) := "10101";
+  constant INT_M2_OP : std_logic_vector(4 downto 0) := "10110";
+  constant INT_M3_OP : std_logic_vector(4 downto 0) := "10111";
+  constant HLT_OP    : std_logic_vector(4 downto 0) := "11000";
+  constant SETC_OP   : std_logic_vector(4 downto 0) := "11001";
+  constant RET_OP    : std_logic_vector(4 downto 0) := "11010";
+  constant NOP_OP    : std_logic_vector(4 downto 0) := "11011";
+  signal isINTSignal : std_logic;
+  signal isRetSignal : std_logic;
 begin
-    
-    RemoveFreeze<=reset;
 
-    HltFreeze<='1' when OpCode=HLT_OP
-                ELSE '0';
+  RemoveFreeze <= reset;
 
-    Jump<='1' WHEN OpCode="01111" OR OpCode="10000" OR OpCode="10001" OR OpCode="10010" OR OpCode="10011"
-                ELSE '0'  ; 
-                -- IN CASE OF JMP , JZ ,JN ,JC, CALL 
+  HltFreeze <= '1' when OpCode = HLT_OP else
+               '0';
 
-    BranchType<="00" WHEN  OpCode="10010" OR OpCode="10011"
-           ELSE "01" WHEN   OpCode =JZ_OP
-           ELSE "10" WHEN   OpCode=JN_OP
-           ELSE "11" ;
-            -- BRANCHTYPE IS 11 FOR JC OR ANY OTHER INSTRUCTION THAT DOESN'T BRANCH
+  Jump <= '1' when OpCode = "01111" or OpCode = "10000" or OpCode = "10001" or OpCode = "10010" or OpCode = "10011" else
+          '0';
+  -- IN CASE OF JMP , JZ ,JN ,JC, CALL 
+  BranchType <= "00" when OpCode = "10010" or OpCode = "10011" else
+                "01" when OpCode = JZ_OP else
+                "10" when OpCode = JN_OP else
+                "11";
+  -- BRANCHTYPE IS 11 FOR JC OR ANY OTHER INSTRUCTION THAT DOESN'T BRANCH
+  FlagRestore <= '1' when OpCode = RTI_OP else
+                 '0';
 
-    FlagRestore<='1' WHEN OpCode=RTI_OP
-                ELSE '0';
+  NeedsImmediate <= '1' when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JZ_OP or OpCode = JN_OP or OpCode = JC_OP or OpCode = JMP_OP or OpCode = CALL_OP else
+                    '0';
 
-    NeedsImmediate<='1' WHEN OpCode=IADD_OP OR OpCode=LDD_OP OR OpCode=STD_OP OR OpCode=LDM_OP OR OpCode=JZ_OP  OR OpCode=JN_OP OR OpCode=JC_OP OR OpCode=JMP_OP OR OpCode=CALL_OP
-                    ELSE '0';
-                    
-           ChooseZero<='1' WHEN OpCode=RTI_OP
-                    ELSE '0';
+  ChooseZero <= '1' when OpCode = RTI_OP else
+                '0';
 
-CallOrINT <='0' WHEN OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP OR OpCode=CALL_OP
-                ELSE '1';
+  CallOrINT <= '0' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP or OpCode = CALL_OP else
+               '1';
 
-AddressType <="11" WHEN OpCode="11111" 
--- the control unit AddressType is never 11 (the intThing overrides it to 11 in case of int)
-           ELSE "01" WHEN   OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RET_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
-           ELSE "10" WHEN   OpCode=LDD_OP OR OpCode=STD_OP 
-           ELSE "00" ;
--- THE DEFAULT VALUE IS 00 
--- be careful when integrating with the intThing
+  AddressType <= "11" when OpCode = "11111"
+    -- the control unit AddressType is never 11 (the intThing overrides it to 11 in case of int)
+else
+                 "01" when OpCode = PUSH_OP or OpCode = POP_OP or OpCode = CALL_OP or OpCode = RET_OP or OpCode = RTI_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
+                 "10" when OpCode = LDD_OP or OpCode = STD_OP else
+                 "00";
+  -- THE DEFAULT VALUE IS 00 
+  -- be careful when integrating with the intThing
+  MemoryRead <= '1' when OpCode = LDD_OP or OpCode = STD_OP or OpCode = POP_OP or OpCode = RTI_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
+                '0';
 
-MemoryRead<='1' WHEN OpCode=LDD_OP OR OpCode=STD_OP OR OpCode=POP_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
-            ELSE '0';
+  MemoryWrite <= '1' when OpCode = STD_OP or OpCode = PUSH_OP or OpCode = CALL_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
+                 '0';
+  -- iNTURREUPTS ENABLES MEMORY READ AND MEMORY WRITE
+  SPDir <= '0' when OpCode = PUSH_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP or OpCode = CALL_OP else
+           '1';
 
-MemoryWrite<='1' WHEN OpCode=STD_OP OR OpCode=PUSH_OP OR OpCode=CALL_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
-            ELSE '0';
-            -- iNTURREUPTS ENABLES MEMORY READ AND MEMORY WRITE
+  INTindex <= "01" when OpCode = INT_M1_OP else
+              "10" when OpCode = INT_M2_OP else
+              "11" when OpCode = INT_M3_OP else
+              "00";
 
-SPDir <='0' WHEN OpCode=PUSH_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP OR OpCode=CALL_OP
-        ELSE '1';
+  ALUSource <= '1' when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JMP_OP or OpCode = JZ_OP or OpCode = JC_OP or OpCode = JN_OP else
+               '0';
+  -- INSTRUCTION THAT DOESN'T MATTER WHETHER THEY USE READ DATA2 OR IMM WILL USE READ DATA2
+  RegDst <= '1' when OpCode = ADD_OP or OpCode = SUB_OP or OpCode = AND_OP or OpCode = SWAP_OP else
+            '0';
 
+  -- ALUOP<='1' WHEN 
+  MemToReg <= "01" when OpCode = IN_OP else
+              "10" when OpCode = LDD_OP or OpCode = POP_OP else
+              "00";
+  -- DEFAULT BEHAVIOUR IS TO TAKE THE ALU_RESULT
 
-INTindex<="01" WHEN OpCode=INT_M1_OP
-    ELSE "10" WHEN OpCode=INT_M2_OP
-    ELSE "11" WHEN OpCode=INT_M3_OP
-    ELSE "00";
+  -- RegWrite<='0' WHEN OpCode=STD_OP OR OpCode=POP_OP OR OpCode=OUT_OP OR OpCode=JMP_OP OR OpCode=JC_OP OR OpCode=JZ_OP OR OpCode= JN_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP OR OpCode=HLT_OP OR OpCode=SETC_OP OR OpCode=RET_OP OR OpCode=NOP_OP
+  --             ELSE '1';
+  RegWrite <= '1' when OpCode = ADD_OP or OpCode = SUB_OP or OpCode = AND_OP or OpCode = SWAP_OP or OpCode = NOT_OP or OpCode = MOV_OP or OpCode = INC_OP or OpCode = IADD_OP or OpCode = LDD_OP or OpCode = LDM_OP or OpCode = IN_OP or OpCode = POP_OP else
+              '0';
 
-ALUSource<='1' WHEN OpCode=IADD_OP OR OpCode=LDD_OP OR OpCode=STD_OP OR OpCode=LDM_OP OR OpCode=JMP_OP OR OpCode=JZ_OP OR OpCode=JC_OP OR OpCode=JN_OP 
-        ELSE '0';
--- INSTRUCTION THAT DOESN'T MATTER WHETHER THEY USE READ DATA2 OR IMM WILL USE READ DATA2
+  -- SPInc<='1'
+  WriteOutput <= '1' when OpCode = OUT_OP else
+                 '0';
 
-RegDst<='1' WHEN OpCode=ADD_OP OR OpCode=SUB_OP OR OpCode=AND_OP OR OpCode=SWAP_OP 
-        ELSE '0';
-
-    
--- ALUOP<='1' WHEN 
-
-
-MemToReg<="01" WHEN OpCode=IN_OP
-        ELSE "10" WHEN OpCode=LDD_OP OR OpCode=POP_OP
-        ELSE "00";
-        -- DEFAULT BEHAVIOUR IS TO TAKE THE ALU_RESULT
-
--- RegWrite<='0' WHEN OpCode=STD_OP OR OpCode=POP_OP OR OpCode=OUT_OP OR OpCode=JMP_OP OR OpCode=JC_OP OR OpCode=JZ_OP OR OpCode= JN_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP OR OpCode=HLT_OP OR OpCode=SETC_OP OR OpCode=RET_OP OR OpCode=NOP_OP
---             ELSE '1';
-
-RegWrite <= '1' WHEN OpCode = ADD_OP OR OpCode = SUB_OP OR OpCode = AND_OP OR 
-                     OpCode = SWAP_OP OR OpCode = NOT_OP OR OpCode = MOV_OP OR 
-                     OpCode = INC_OP OR OpCode = IADD_OP OR OpCode = LDD_OP OR 
-                     OpCode = LDM_OP OR OpCode = IN_OP OR OpCode = POP_OP
-                ELSE '0';
-
-
--- SPInc<='1'
-
-WriteOutput<= '1' WHEN OpCode=OUT_OP
-            ELSE '0';
-
-IsSwap<= '1' WHEN OpCode=SWAP_OP
-        ELSE '0';
+  IsSwap <= '1' when OpCode = SWAP_OP else
+            '0';
 
 SPWrite<='1' WHEN OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=RET_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
         ELSE '0';
 
-isINTSignal<='1' WHEN OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
-    ELSE '0';
+  isINTSignal <= '1' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
+                 '0';
 
-IsRetSignal <='1' WHEN OpCode=RET_OP
-        ELSE '0';
+  IsRetSignal <= '1' when OpCode = RET_OP else
+                 '0';
 
-isINT<=isINTSignal;
-isRet<=isRetSignal;
-IsRetINT <= isINTSignal OR isRetSignal;
+  isINT    <= isINTSignal;
+  isRet    <= isRetSignal;
+  IsRetINT <= isINTSignal or isRetSignal;
 
-end architecture CU;
+end architecture;
 
