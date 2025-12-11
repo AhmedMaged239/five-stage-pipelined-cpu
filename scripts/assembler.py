@@ -47,7 +47,8 @@ INST_OP_CODES = {
 
 IMMEDIATE_1OP_INSTRUCTIONS = ["jz", "jn", "jc", "jmp", "call"]
 OFFSET_INSTRUCTIONS = ["ldd", "std"]
-
+IMMEDIATE_INSTRUCTIONS = IMMEDIATE_1OP_INSTRUCTIONS + \
+    OFFSET_INSTRUCTIONS + ["ldm", "iadd"]
 MAX_IMM = 2 ** 32 - 1
 
 
@@ -60,13 +61,23 @@ def output_instruction(sections: list[str]):
     return "".join(sections) + (32 - bits) * "0"
 
 
+output = []
+labels = {}
+
+
 def get_immediate(imm_value: str):
     if (imm_value.startswith("0b")):
         imm_value = int(imm_value, 2)
     elif (imm_value.startswith("0x")):
         imm_value = int(imm_value, 16)
     else:
-        imm_value = int(imm_value)
+        try:
+            imm_value = int(imm_value)
+        except:
+            if (imm_value in labels):
+                imm_value = labels[imm_value]
+            else:
+                raise Exception("Invalid immediate format")
 
     if (imm_value > MAX_IMM):
         raise Exception("Out of range immediate")
@@ -86,10 +97,29 @@ def get_reg(reg_input: str):
     return format(reg_address, "03b")
 
 
-output = []
-
 with open(in_file, "r") as f:
     lines = f.readlines()
+
+    instruction_index = 0
+
+    for index, line in enumerate(lines):
+        if (line.startswith("--")):
+            continue
+
+        match = re.search(r'^(?P<label>\w+):', line)
+
+        if (match):
+            label = match.group("label")
+            labels[label.lower()] = instruction_index
+            lines[index] = line.split(":")[1]
+
+        sections = re.findall(r"\w+", line)
+        instruction = [item.lower() for item in sections][0]
+
+        if (instruction in IMMEDIATE_INSTRUCTIONS):
+            instruction_index = instruction_index + 1
+
+        instruction_index = instruction_index + 1
 
     for line in lines:
         if (line.startswith("--")):

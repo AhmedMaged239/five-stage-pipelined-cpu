@@ -53,19 +53,20 @@ architecture arch of cpu is
   signal ID_EX_ALU_Op2       : std_logic_vector(31 downto 0);
   signal ID_EX_Branch_Flag   : std_logic;
   signal ID_EX_Branch_Taken  : std_logic;
+  signal ID_EX_Modify_flags  : std_logic;
 
   signal ID_EX_alu_sel : std_logic_vector(3 downto 0);
 
-  signal ID_EX_PCUpdated    : std_logic_vector(31 downto 0);
-  signal ID_EX_SP           : std_logic_vector(31 downto 0);
-  signal ID_EX_IN           : std_logic_vector(31 downto 0);
-  signal ID_EX_ReadData2    : std_logic_vector(31 downto 0);
-  signal ID_EX_ReadData1    : std_logic_vector(31 downto 0);
-  signal ID_EX_Immediate    : std_logic_vector(31 downto 0);
-  signal ID_EX_ReadAddress1 : std_logic_vector(2 downto 0);
-  signal ID_EX_Rt           : std_logic_vector(2 downto 0);
-  signal ID_EX_Rd           : std_logic_vector(2 downto 0);
-  signal ID_EX_FuncCode     : std_logic_vector(4 downto 0);
+  signal ID_EX_PCUpdated : std_logic_vector(31 downto 0);
+  signal ID_EX_SP        : std_logic_vector(31 downto 0);
+  signal ID_EX_IN        : std_logic_vector(31 downto 0);
+  signal ID_EX_ReadData2 : std_logic_vector(31 downto 0);
+  signal ID_EX_ReadData1 : std_logic_vector(31 downto 0);
+  signal ID_EX_Immediate : std_logic_vector(31 downto 0);
+  signal ID_EX_Rs        : std_logic_vector(2 downto 0);
+  signal ID_EX_Rt        : std_logic_vector(2 downto 0);
+  signal ID_EX_Rd        : std_logic_vector(2 downto 0);
+  signal ID_EX_FuncCode  : std_logic_vector(4 downto 0);
 
   signal ID_EX_IsRetINT       : std_logic;
   signal ID_EX_ChooseZero     : std_logic;
@@ -97,7 +98,7 @@ architecture arch of cpu is
   signal EX_MEM_ALU_RESULT : std_logic_vector(31 downto 0);
   signal EX_MEM_ReadData2  : std_logic_vector(31 downto 0);
 
-  signal EX_MEM_ReadAddress1 : std_logic_vector(2 downto 0);
+  signal EX_MEM_Rs           : std_logic_vector(2 downto 0);
   signal EX_MEM_writeAddress : std_logic_vector(2 downto 0);
   signal EX_MEM_INTindex     : std_logic_vector(1 downto 0);
 
@@ -121,7 +122,7 @@ architecture arch of cpu is
   signal MEM_WB_MemoryRead_data : std_logic_vector(31 downto 0);
   signal MEM_WB_ReadData2       : std_logic_vector(31 downto 0);
 
-  signal MEM_WB_ReadAddress1 : std_logic_vector(2 downto 0);
+  signal MEM_WB_Rs           : std_logic_vector(2 downto 0);
   signal MEM_WB_writeAddress : std_logic_vector(2 downto 0);
 
   signal MEM_WB_SPWrite     : std_logic;
@@ -136,11 +137,15 @@ architecture arch of cpu is
 begin
 
   -- ============================== Units  ==================================
+  debug_instruction_inst: entity work.debug_instruction
+    port map (
+      memory_data => memory_data
+    );
+
   flushingunit_inst: entity work.FlushingUnit
     port map (
       memory_read_hazard      => '0',
       need_immediate_redirect => NeedsImmediate,
-      branch_jump_taken       => '0',
       is_return_or_interrupt  => EX_MEM_IsRetINT,
       flush_if_stage          => IF_Flush,
       flush_id_stage          => ID_EX_Flush,
@@ -282,7 +287,7 @@ begin
       ReadData2_out      => ID_EX_ReadData2,
       ReadData1_out      => ID_EX_ReadData1,
       Immediate_out      => ID_EX_Immediate,
-      ReadAddress1_out   => ID_EX_ReadAddress1,
+      ReadAddress1_out   => ID_EX_Rs,
       Rt_out             => ID_EX_Rt,
       Rd_out             => ID_EX_Rd,
       FuncCode_out       => ID_EX_FuncCode,
@@ -314,23 +319,26 @@ begin
   ID_EX_write_address <= ID_EX_Rd when ID_EX_RegDst = '1' else ID_EX_Rt;
   alu_control_inst: entity work.ALU_Control
     port map (
-      OpCode  => ID_EX_FuncCode,
-      ALU_Sel => ID_EX_alu_sel
+      OpCode       => ID_EX_FuncCode,
+      ALU_Sel      => ID_EX_alu_sel,
+      Modify_flags => ID_EX_Modify_flags
     );
   ID_EX_ALU_Op2 <= ID_EX_Immediate when ID_EX_NeedsImmediate = '1' else ID_EX_ReadData2;
 
   alu_inst: entity work.ALU
     port map (
-      A       => ID_EX_ReadData1,
-      B       => ID_EX_ALU_Op2,
-      ALU_Sel => ID_EX_alu_sel,
-      Result  => ID_EX_alu_result,
-      Flags   => ID_EX_alu_flags
+      clk          => clk,
+      A            => ID_EX_ReadData1,
+      B            => ID_EX_ALU_Op2,
+      Modify_flags => ID_EX_Modify_flags,
+      ALU_Sel      => ID_EX_alu_sel,
+      Result       => ID_EX_alu_result,
+      Flags        => ID_EX_alu_flags
     );
 
-  ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when BranchType = "00" else
-                       ID_EX_alu_flags(1) when BranchType = "01" else
-                       ID_EX_alu_flags(2) when BranchType = "10" else
+  ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when ID_EX_BranchType = "00" else
+                       ID_EX_alu_flags(1) when ID_EX_BranchType = "01" else
+                       ID_EX_alu_flags(2) when ID_EX_BranchType = "10" else
                        '1';
   ID_EX_Branch_Taken <= ID_EX_Jump and ID_EX_Branch_Flag;
   ex_mem_reg_inst: entity work.EX_MEM_REG
@@ -344,7 +352,7 @@ begin
       IN_in            => ID_EX_IN,
       ALU_RESULT_in    => ID_EX_alu_result,
       ReadData2_in     => ID_EX_ReadData2,
-      ReadAddress1_in  => ID_EX_ReadAddress1,
+      ReadAddress1_in  => ID_EX_Rs,
       writeAddress_in  => ID_EX_write_address,
       INTindex_in      => ID_EX_INTindex,
       IsRetINT_in      => ID_EX_IsRetINT,
@@ -367,7 +375,7 @@ begin
       IN_out           => EX_MEM_IN,
       ALU_RESULT_out   => EX_MEM_ALU_RESULT,
       ReadData2_out    => EX_MEM_ReadData2,
-      ReadAddress1_out => EX_MEM_ReadAddress1,
+      ReadAddress1_out => EX_MEM_Rs,
       writeAddress_out => EX_MEM_writeAddress,
       INTindex_out     => EX_MEM_INTindex,
       IsRetINT_out     => EX_MEM_IsRetINT,
@@ -394,7 +402,7 @@ begin
       IN_in               => EX_MEM_IN,
       MemoryRead_data_in  => (others => '0'),
       ReadData2_in        => EX_MEM_ReadData2,
-      ReadAddress1_in     => EX_MEM_ReadAddress1,
+      ReadAddress1_in     => EX_MEM_Rs,
       writeAddress_in     => EX_MEM_writeAddress,
       SPWrite_in          => EX_MEM_SPWrite,
       MemToReg_in         => EX_MEM_MemToReg,
@@ -406,7 +414,7 @@ begin
       IN_out              => MEM_WB_IN,
       MemoryRead_data_out => MEM_WB_MemoryRead_data,
       ReadData2_out       => MEM_WB_ReadData2,
-      ReadAddress1_out    => MEM_WB_ReadAddress1,
+      ReadAddress1_out    => MEM_WB_Rs,
       writeAddress_out    => MEM_WB_writeAddress,
       SPWrite_out         => MEM_WB_SPWrite,
       MemToReg_out        => MEM_WB_MemToReg,

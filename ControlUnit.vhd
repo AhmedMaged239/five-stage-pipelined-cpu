@@ -121,8 +121,7 @@ else
   ALUSource <= '1' when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JMP_OP or OpCode = JZ_OP or OpCode = JC_OP or OpCode = JN_OP else
                '0';
   -- INSTRUCTION THAT DOESN'T MATTER WHETHER THEY USE READ DATA2 OR IMM WILL USE READ DATA2
-  RegDst <= '1' when OpCode = ADD_OP or OpCode = SUB_OP or OpCode = AND_OP or OpCode = SWAP_OP else
-            '0';
+  RegDst <= '1' when OpCode = ADD_OP or OpCode = SUB_OP or OpCode = AND_OP or OpCode = IADD_OP else '0';
 
   -- ALUOP<='1' WHEN 
   MemToReg <= "01" when OpCode = IN_OP else

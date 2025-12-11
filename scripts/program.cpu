@@ -1,5 +1,1 @@
-INC R1
-NOP
-NOP
-NOP
-JMP 0
+LDM R3, 14
