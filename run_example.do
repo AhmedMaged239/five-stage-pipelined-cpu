@@ -7,13 +7,19 @@ delete wave *
 set include_ifid_signals 0
 set include_idex_signals 0
 set include_exmem_signals 0
-set include_memwb_signals 0
+set include_memwb_signals 1
 set include_control_signals 0
+set include_flush_signals 0
 
 -- Waves
 add wave -divider "General Signals"
 add wave sim:/cpu/clk 
 add wave -divider "Important Signals"
+add wave -radix hex  sim:/cpu/pc_out
+add wave  sim:/cpu/debug_instruction_inst/instruction
+add wave  sim:/cpu/debug_instruction_inst/reg_1
+add wave  sim:/cpu/debug_instruction_inst/reg_2
+add wave  sim:/cpu/debug_instruction_inst/reg_3
 add wave -divider "Registers"
 add wave -radix hex sim:/cpu/registerfile_inst/registers 
 add wave -divider "Memory Signals"
@@ -77,7 +83,7 @@ if {$include_idex_signals} {
     add wave -radix decimal  /cpu/ID_EX_ReadData1
     add wave -radix decimal /cpu/ID_EX_ReadData2
     add wave /cpu/ID_EX_Immediate
-    add wave /cpu/ID_EX_ReadAddress1
+    add wave /cpu/ID_EX_Rs
     add wave /cpu/ID_EX_Rt
     add wave /cpu/ID_EX_Rd
     add wave /cpu/ID_EX_FuncCode
@@ -118,7 +124,7 @@ if {$include_exmem_signals} {
     add wave /cpu/EX_MEM_IN
     add wave /cpu/EX_MEM_ALU_RESULT
     add wave /cpu/EX_MEM_ReadData2
-    add wave /cpu/EX_MEM_ReadAddress1
+    add wave /cpu/EX_MEM_Rs
     add wave /cpu/EX_MEM_writeAddress
     add wave /cpu/EX_MEM_INTindex
     
@@ -148,7 +154,7 @@ if {$include_memwb_signals} {
     add wave /cpu/MEM_WB_IN
     add wave /cpu/MEM_WB_MemoryRead_data
     add wave /cpu/MEM_WB_ReadData2
-    add wave /cpu/MEM_WB_ReadAddress1
+    add wave /cpu/MEM_WB_Rs
     add wave /cpu/MEM_WB_writeAddress
     
     add wave -divider "MEM/WB Control Signals"
@@ -157,6 +163,13 @@ if {$include_memwb_signals} {
     add wave /cpu/MEM_WB_RegWrite
     add wave /cpu/MEM_WB_WriteOutput
     add wave /cpu/MEM_WB_IsSwap
+}
+
+# Flush Unit Signals
+if {$include_flush_signals} {
+    add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_if_stage
+    add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_id_stage
+    add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_ex_stage
 }
 
 -- Memory Loading
