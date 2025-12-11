@@ -1,40 +1,41 @@
 library IEEE;
-use IEEE.std_logic_1164.all;
-use IEEE.numeric_std.all;
-entity ControlUnit is 
-    port (OpCode : in std_logic_vector(4 downto 0);
-            reset :in std_logic;
-            -- MEMORY
-            IsRetINT:out std_logic;
-            --  This seams to be the or of isRet and isINT signals
-            ChooseZero:out std_logic;
-            CallOrINT:out std_logic;
-            AddressType:out std_logic_vector(1 downto 0);
-            MemoryRead:out std_logic;
-            MemoryWrite:out std_logic;
-            SPDir:out std_logic;
-            IsINT:out std_logic;
-            IsRet:out std_logic;
-            -- Execute
-            Jump:out std_logic;
-            BranchType:out std_logic_vector(1 downto 0);
-            FlagRestore:out std_logic;
-            INTindex :out std_logic_vector(1 downto 0);
-            ALUSource:out std_logic;
-            RegDst:out std_logic;
-            -- ALUOP:out std_logic;
-            -- DECODE 
-            NeedsImmediate:out std_logic;
-            RemoveFreeze:out std_logic;
-            HltFreeze:out std_logic;
-            -- WriteBack
-            SPWrite:out std_logic;
-            MemToReg:out std_logic_vector(1 downto 0);
-            RegWrite:out std_logic;
-            -- SPInc:out std_logic ;
-            WriteOutput:out std_logic;
-            IsSwap : out std_logic
-        );
+  use IEEE.std_logic_1164.all;
+  use IEEE.numeric_std.all;
+
+entity ControlUnit is
+  port (OpCode         : in  std_logic_vector(4 downto 0);
+        reset          : in  std_logic;
+        -- MEMORY
+        IsRetINT       : out std_logic;
+        --  This seams to be the or of isRet and isINT signals
+        ChooseZero     : out std_logic;
+        CallOrINT      : out std_logic;
+        AddressType    : out std_logic_vector(1 downto 0);
+        MemoryRead     : out std_logic;
+        MemoryWrite    : out std_logic;
+        SPDir          : out std_logic;
+        IsINT          : out std_logic;
+        IsRet          : out std_logic;
+        -- Execute
+        Jump           : out std_logic;
+        BranchType     : out std_logic_vector(1 downto 0);
+        FlagRestore    : out std_logic;
+        INTindex       : out std_logic_vector(1 downto 0);
+        ALUSource      : out std_logic;
+        RegDst         : out std_logic;
+        -- ALUOP:out std_logic;
+        -- DECODE 
+        NeedsImmediate : out std_logic;
+        RemoveFreeze   : out std_logic;
+        HltFreeze      : out std_logic;
+        -- WriteBack
+        SPWrite        : out std_logic;
+        MemToReg       : out std_logic_vector(1 downto 0);
+        RegWrite       : out std_logic;
+        -- SPInc:out std_logic ;
+        WriteOutput    : out std_logic;
+        IsSwap         : out std_logic
+       );
 end entity;
 
 architecture CU of ControlUnit is
@@ -78,9 +79,9 @@ begin
   Jump <= '1' when OpCode = "01111" or OpCode = "10000" or OpCode = "10001" or OpCode = "10010" or OpCode = "10011" else
           '0';
   -- IN CASE OF JMP , JZ ,JN ,JC, CALL 
-  BranchType <= "00" when OpCode = "10010" or OpCode = "10011" else
-                "01" when OpCode = JZ_OP else
-                "10" when OpCode = JN_OP else
+  BranchType <= "00" when OpCode = JZ_OP else
+                "01" when OpCode = JN_OP else
+                "10" when OpCode = JC_OP else
                 "11";
   -- BRANCHTYPE IS 11 FOR JC OR ANY OTHER INSTRUCTION THAT DOESN'T BRANCH
   FlagRestore <= '1' when OpCode = RTI_OP else
@@ -141,8 +142,8 @@ else
   IsSwap <= '1' when OpCode = SWAP_OP else
             '0';
 
-SPWrite<='1' WHEN OpCode=PUSH_OP OR OpCode=POP_OP OR OpCode=CALL_OP OR OpCode=RTI_OP OR OpCode=RET_OP OR OpCode=INT_M1_OP OR OpCode=INT_M2_OP OR OpCode=INT_M3_OP
-        ELSE '0';
+  SPWrite <= '1' when OpCode = PUSH_OP or OpCode = POP_OP or OpCode = CALL_OP or OpCode = RTI_OP or OpCode = RET_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
+             '0';
 
   isINTSignal <= '1' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
                  '0';

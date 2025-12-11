@@ -6,6 +6,7 @@ entity EX_MEM_REG is
   port (
     clk              : in  std_logic;
     EX_MEM_Write     : in  std_logic;
+    EX_MEM_Flush     : in  std_logic;
 
     PCchosen_in      : in  std_logic_vector(31 downto 0);
     OLD_SP_in        : in  std_logic_vector(31 downto 0);
@@ -73,7 +74,16 @@ begin
   process (clk)
   begin
     if (rising_edge(clk)) then
-      if (EX_MEM_Write = '1') then
+      if (EX_MEM_Flush = '1') then
+        reg_ChooseZero <= '0';
+        reg_MemoryRead <= '0';
+        reg_MemoryWrite <= '0';
+        reg_SPWrite <= '0';
+        reg_IsINT <= '0';
+        reg_IsRet <= '0';
+        reg_RegWrite <= '0';
+        reg_IsSwap <= '0';
+      elsif (EX_MEM_Write = '1') then
         reg_PCchosen <= PCchosen_in;
         reg_OLD_SP <= OLD_SP_in;
         reg_IN <= IN_in;

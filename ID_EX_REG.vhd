@@ -6,7 +6,7 @@ entity ID_EX_REG is
   port (
     clk                : in  std_logic;
     ID_EX_Write        : in  std_logic;
-
+    ID_EX_Flush        : in  std_logic;
     -- DATA INPUT
     PCchosen_in        : in  std_logic_vector(31 downto 0);
     SP_in              : in  std_logic_vector(31 downto 0);
@@ -103,7 +103,21 @@ begin
   process (clk)
   begin
     if (rising_edge(clk)) then
-      if (ID_EX_Write = '1') then
+      if (ID_EX_Flush = '1') then
+        reg_IsRetINT <= '0';
+        reg_ChooseZero <= '0';
+        reg_MemoryRead <= '0';
+        reg_MemoryWrite <= '0';
+        reg_SPWrite <= '0';
+        reg_IsINT <= '0';
+        reg_IsRet <= '0';
+        reg_Jump <= '0';
+        reg_NeedsImmediate <= '0';
+        reg_RemoveFreeze <= '0';
+        reg_HltFreeze <= '0';
+        reg_RegWrite <= '0';
+        reg_IsSwap <= '0';
+      elsif (ID_EX_Write = '1') then
 
         reg_PCUpdated <= PCchosen_in;
         reg_SP <= SP_in;

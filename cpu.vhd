@@ -35,8 +35,9 @@ architecture arch of cpu is
   signal IsINT          : std_logic;
   signal IsRet          : std_logic;
   -- Fetch stage signals
-  signal pc_inc, pc_out : std_logic_vector(31 downto 0);
-  signal memory_data    : std_logic_vector(31 downto 0);
+  signal pc_inc, pc_out      : std_logic_vector(31 downto 0);
+  signal take_branch_address : std_logic_vector(31 downto 0);
+  signal memory_data         : std_logic_vector(31 downto 0);
   -- Decode Stage signals
   signal IF_ID_Rs, IF_ID_Rt, IF_ID_Rd           : std_logic_vector(2 downto 0);
   signal IF_ID_ReadData1_in, IF_ID_ReadData2_in : std_logic_vector(31 downto 0);
@@ -49,6 +50,9 @@ architecture arch of cpu is
   signal ID_EX_alu_result    : std_logic_vector(31 downto 0);
   signal ID_EX_alu_flags     : std_logic_vector(2 downto 0);
   signal ID_EX_write_address : std_logic_vector(2 downto 0);
+  signal ID_EX_ALU_Op2       : std_logic_vector(31 downto 0);
+  signal ID_EX_Branch_Flag   : std_logic;
+  signal ID_EX_Branch_Taken  : std_logic;
 
   signal ID_EX_alu_sel : std_logic_vector(3 downto 0);
 
@@ -125,10 +129,26 @@ architecture arch of cpu is
   signal MEM_WB_RegWrite    : std_logic;
   signal MEM_WB_WriteOutput : std_logic;
   signal MEM_WB_IsSwap      : std_logic;
+  -- Flush Stage signals
+  signal IF_Flush     : std_logic;
+  signal ID_EX_Flush  : std_logic;
+  signal EX_MEM_Flush : std_logic;
 begin
-  -- ============================== Fetch Stage ==============================
-  pc_inc <= std_logic_vector(unsigned(pc_out) + 1);
 
+  -- ============================== Units  ==================================
+  flushingunit_inst: entity work.FlushingUnit
+    port map (
+      memory_read_hazard      => '0',
+      need_immediate_redirect => NeedsImmediate,
+      branch_jump_taken       => '0',
+      is_return_or_interrupt  => EX_MEM_IsRetINT,
+      flush_if_stage          => IF_Flush,
+      flush_id_stage          => ID_EX_Flush,
+      flush_ex_stage          => EX_MEM_Flush
+    );
+  -- ============================== Fetch Stage ==============================
+  pc_inc              <= std_logic_vector(unsigned(pc_out) + 1);
+  take_branch_address <= ID_EX_Immediate when ID_EX_Branch_Taken = '1' else pc_inc;
   pc_inst: entity work.PC
     generic map (
       WIDTH => 32
@@ -137,7 +157,7 @@ begin
       clock        => clk,
       reset        => '0',
       write_enable => '1',
-      write_data   => pc_inc,
+      write_data   => take_branch_address,
       pc_value     => pc_out
     );
 
@@ -161,7 +181,7 @@ begin
       SP_in           => (others => '0'),
       Instruction_in  => memory_data,
       IN_in           => (others => '0'),
-      IF_Flush        => '0',
+      IF_Flush        => IF_Flush,
       IF_ID_Write     => '1',
 
       PCUpdated_out   => IF_ID_PCUpdated,
@@ -220,12 +240,13 @@ begin
     port map (
       clk                => clk,
       ID_EX_Write        => '1',
+      ID_EX_Flush        => ID_EX_Flush,
       PCchosen_in        => IF_ID_PCUpdated,
       SP_in              => IF_ID_SP,
       IN_in              => IF_ID_IN,
       ReadData2_in       => IF_ID_ReadData2_in,
       ReadData1_in       => IF_ID_ReadData1_in,
-      Immediate_in       => (others => '0'),
+      Immediate_in       => memory_data,
       ReadAddress1       => IF_ID_Rs,
       Rt                 => IF_ID_Rt,
       Rd                 => IF_ID_Rd,
@@ -296,19 +317,27 @@ begin
       OpCode  => ID_EX_FuncCode,
       ALU_Sel => ID_EX_alu_sel
     );
+  ID_EX_ALU_Op2 <= ID_EX_Immediate when ID_EX_NeedsImmediate = '1' else ID_EX_ReadData2;
 
   alu_inst: entity work.ALU
     port map (
       A       => ID_EX_ReadData1,
-      B       => ID_EX_ReadData2,
+      B       => ID_EX_ALU_Op2,
       ALU_Sel => ID_EX_alu_sel,
       Result  => ID_EX_alu_result,
       Flags   => ID_EX_alu_flags
     );
+
+  ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when BranchType = "00" else
+                       ID_EX_alu_flags(1) when BranchType = "01" else
+                       ID_EX_alu_flags(2) when BranchType = "10" else
+                       '1';
+  ID_EX_Branch_Taken <= ID_EX_Jump and ID_EX_Branch_Flag;
   ex_mem_reg_inst: entity work.EX_MEM_REG
     port map (
       clk              => clk,
       EX_MEM_Write     => '1',
+      EX_MEM_Flush     => EX_MEM_Flush,
 
       PCchosen_in      => ID_EX_PCUpdated,
       OLD_SP_in        => ID_EX_SP,
