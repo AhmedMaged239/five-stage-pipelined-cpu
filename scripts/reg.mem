@@ -1,7 +1,7 @@
 // memory data file (do not edit the following line - required for mem load use)
 // instance=/cpu/registerfile_inst/registers
 // format=mti addressradix=h dataradix=d version=1.0 wordsperline=1
-0:          50
+0:          5
 1:          0
 2:          0
 3:           0

@@ -1,2 +1,3 @@
-OUT R0
-IN R1
+IN R0
+INC R1
+INC R0
