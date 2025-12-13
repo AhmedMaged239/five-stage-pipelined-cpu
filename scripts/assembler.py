@@ -203,3 +203,5 @@ with open(out_file, "w") as f:
             line = output[index]
         data = format(int(line, 2), "032b")
         f.write(address + ": " + data + "\n")
+
+# py assembler.py ./program.cpu ./out.mem
