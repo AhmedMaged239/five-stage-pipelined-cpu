@@ -10,10 +10,7 @@ _info/
 vsim.wlf
 *.ucdb
 
-# Ignore all inside scripts folder except the assembler.py file itself
-scripts/*
-!scripts/
-!scripts/assembler.py
+
 
 # VS Code local settings
 .vscode/
@@ -23,6 +20,8 @@ scripts/*
 Thumbs.db
 # do file
 run.do
+
+# Ignore all inside scripts folder except the assembler.py file itself
 /scripts/program.asm
 /scripts/out.mem
 /scripts/reg.mem
