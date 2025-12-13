@@ -5,9 +5,15 @@ transcript
 *.vstf
 *.mpf
 *.mti
+*.bak
 _info/
 vsim.wlf
 *.ucdb
+
+# Ignore all inside scripts folder except the assembler.py file itself
+scripts/*
+!scripts/
+!scripts/assembler.py
 
 # VS Code local settings
 .vscode/
