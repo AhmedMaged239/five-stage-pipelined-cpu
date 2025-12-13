@@ -4,7 +4,9 @@ library ieee;
 
 entity cpu is
   port (
-    clk : std_logic
+    clk      : in  std_logic;
+    in_port  : in  std_logic_vector(31 downto 0);
+    out_port : out std_logic_vector(31 downto 0)
   );
 end entity;
 
@@ -22,7 +24,7 @@ architecture arch of cpu is
   signal BranchType     : std_logic_vector(1 downto 0);
   signal FlagRestore    : std_logic;
   signal INTindex       : std_logic_vector(1 downto 0);
-  signal ALUSource      : std_logic;
+  signal ALUSource      : std_logic_vector(1 downto 0);
   signal RegDst         : std_logic;
   signal NeedsImmediate : std_logic;
   signal RemoveFreeze   : std_logic;
@@ -47,15 +49,18 @@ architecture arch of cpu is
   signal IF_ID_Instruction : std_logic_vector(31 downto 0);
   signal IF_ID_IN          : std_logic_vector(31 downto 0);
   -- Execute Stage signals
-  signal ID_EX_alu_result    : std_logic_vector(31 downto 0);
-  signal ID_EX_alu_flags     : std_logic_vector(2 downto 0);
-  signal ID_EX_write_address : std_logic_vector(2 downto 0);
-  signal ID_EX_ALU_Op2       : std_logic_vector(31 downto 0);
-  signal ID_EX_Branch_Flag   : std_logic;
-  signal ID_EX_Branch_Taken  : std_logic;
-  signal ID_EX_Modify_flags  : std_logic;
+  signal ID_EX_alu_result       : std_logic_vector(31 downto 0);
+  signal ID_EX_alu_flags        : std_logic_vector(2 downto 0);
+  signal ID_EX_write_address    : std_logic_vector(2 downto 0);
+  signal ID_EX_ALU_Source_Value : std_logic_vector(31 downto 0);
+  signal ID_EX_ALU_Op1          : std_logic_vector(31 downto 0);
+  signal ID_EX_ALU_Op2          : std_logic_vector(31 downto 0);
+  signal ID_EX_Branch_Flag      : std_logic;
+  signal ID_EX_Branch_Taken     : std_logic;
+  signal ID_EX_Modify_flags     : std_logic;
 
-  signal ID_EX_alu_sel : std_logic_vector(3 downto 0);
+  signal ID_EX_alu_sel                  : std_logic_vector(3 downto 0);
+  signal ID_EX_Forward1, ID_EX_Forward2 : std_logic_vector(2 downto 0);
 
   signal ID_EX_PCUpdated : std_logic_vector(31 downto 0);
   signal ID_EX_SP        : std_logic_vector(31 downto 0);
@@ -82,7 +87,7 @@ architecture arch of cpu is
   signal ID_EX_BranchType     : std_logic_vector(1 downto 0);
   signal ID_EX_FlagRestore    : std_logic;
   signal ID_EX_INTindex       : std_logic_vector(1 downto 0);
-  signal ID_EX_ALUSource      : std_logic;
+  signal ID_EX_ALUSource      : std_logic_vector(1 downto 0);
   signal ID_EX_RegDst         : std_logic;
   signal ID_EX_NeedsImmediate : std_logic;
   signal ID_EX_RemoveFreeze   : std_logic;
@@ -142,11 +147,30 @@ begin
       memory_data => memory_data
     );
 
+  forwardingunit_inst: entity work.ForwardingUnit
+    port map (
+      ID_EX_Rs            => ID_EX_Rs,
+      ID_EX_Rt            => ID_EX_Rt,
+      ID_EX_SPWrite       => ID_EX_SPWrite,
+      EX_MEM_RegWrite     => EX_MEM_RegWrite,
+      EX_MEM_writeAddress => EX_MEM_writeAddress,
+      EX_MEM_SPWrite      => EX_MEM_SPWrite,
+      MEM_WB_RegWrite     => MEM_WB_RegWrite,
+      MEM_WB_writeAddress => MEM_WB_writeAddress,
+      MEM_WB_SPWrite      => MEM_WB_SPWrite,
+      EX_MEM_IsSwap       => EX_MEM_IsSwap,
+      EX_MEM_Rs           => EX_MEM_Rs,
+      MEM_WB_IsSwap       => MEM_WB_IsSwap,
+      MEM_WB_Rs           => MEM_WB_Rs,
+      Forward1            => ID_EX_Forward1,
+      Forward2            => ID_EX_Forward2
+    );
   flushingunit_inst: entity work.FlushingUnit
     port map (
       memory_read_hazard      => '0',
       need_immediate_redirect => NeedsImmediate,
       is_return_or_interrupt  => EX_MEM_IsRetINT,
+      branch_jump_taken       => ID_EX_Branch_Taken,
       flush_if_stage          => IF_Flush,
       flush_id_stage          => ID_EX_Flush,
       flush_ex_stage          => EX_MEM_Flush
@@ -185,7 +209,7 @@ begin
       PCchosen_in     => pc_inc,
       SP_in           => (others => '0'),
       Instruction_in  => memory_data,
-      IN_in           => (others => '0'),
+      IN_in           => in_port,
       IF_Flush        => IF_Flush,
       IF_ID_Write     => '1',
 
@@ -323,12 +347,24 @@ begin
       ALU_Sel      => ID_EX_alu_sel,
       Modify_flags => ID_EX_Modify_flags
     );
-  ID_EX_ALU_Op2 <= ID_EX_Immediate when ID_EX_NeedsImmediate = '1' else ID_EX_ReadData2;
+  ID_EX_ALU_Source_Value <= ID_EX_Immediate when ID_EX_ALUSource = "01" else ID_EX_IN when ID_EX_ALUSource = "10" else ID_EX_ReadData2;
+
+  ID_EX_ALU_Op1 <= EX_MEM_ALU_RESULT when ID_EX_Forward1 = "001" else
+                   MEM_WB_ALU_RESULT when ID_EX_Forward1 = "010" else
+                   EX_MEM_ReadData2  when ID_EX_Forward1 = "011" else
+                   MEM_WB_ReadData2  when ID_EX_Forward1 = "100" else
+                   ID_EX_ReadData1;
+
+  ID_EX_ALU_Op2 <= EX_MEM_ALU_RESULT when ID_EX_Forward2 = "001" else
+                   MEM_WB_ALU_RESULT when ID_EX_Forward2 = "010" else
+                   EX_MEM_ReadData2  when ID_EX_Forward2 = "011" else
+                   MEM_WB_ReadData2  when ID_EX_Forward2 = "100" else
+                   ID_EX_ALU_Source_Value;
 
   alu_inst: entity work.ALU
     port map (
       clk          => clk,
-      A            => ID_EX_ReadData1,
+      A            => ID_EX_ALU_Op1,
       B            => ID_EX_ALU_Op2,
       Modify_flags => ID_EX_Modify_flags,
       ALU_Sel      => ID_EX_alu_sel,
@@ -423,4 +459,11 @@ begin
       IsSwap_out          => MEM_WB_IsSwap
     );
   -- ============================== Writeback Stage ==========================
+  outregister_inst: entity work.OutRegister
+    port map (
+      clock        => clk,
+      write_enable => MEM_WB_WriteOutput,
+      write_data   => MEM_WB_ReadData2,
+      out_value    => out_port
+    );
 end architecture;

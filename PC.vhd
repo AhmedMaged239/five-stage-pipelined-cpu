@@ -25,7 +25,7 @@ begin
   begin
     if reset = '1' then
       pc_q <= (others => '0');
-    elsif falling_edge(clock) then
+    elsif rising_edge(clock) then
       if write_enable = '1' then
         pc_q <= write_data;
       else

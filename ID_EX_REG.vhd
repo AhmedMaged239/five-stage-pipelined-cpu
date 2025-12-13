@@ -34,7 +34,7 @@ entity ID_EX_REG is
     BranchType         : in  std_logic_vector(1 downto 0);
     FlagRestore        : in  std_logic;
     INTindex           : in  std_logic_vector(1 downto 0);
-    ALUSource          : in  std_logic;
+    ALUSource          : in  std_logic_vector(1 downto 0);
     RegDst             : in  std_logic;
     NeedsImmediate     : in  std_logic;
     RemoveFreeze       : in  std_logic;
@@ -71,7 +71,7 @@ entity ID_EX_REG is
     BranchType_out     : out std_logic_vector(1 downto 0);
     FlagRestore_out    : out std_logic;
     INTindex_out       : out std_logic_vector(1 downto 0);
-    ALUSource_out      : out std_logic;
+    ALUSource_out      : out std_logic_vector(1 downto 0);
     RegDst_out         : out std_logic;
     NeedsImmediate_out : out std_logic;
     RemoveFreeze_out   : out std_logic;
@@ -91,7 +91,8 @@ architecture IDEXReg of ID_EX_REG is
   signal reg_FuncCode                                                               : std_logic_vector(4 downto 0)  := "11011";
 
   --    control one-bit 
-  signal reg_IsRetINT, reg_ChooseZero, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, reg_SPWrite, reg_IsINT, reg_IsRet, reg_Jump, reg_FlagRestore, reg_ALUSource, reg_RegDst, reg_NeedsImmediate, reg_RemoveFreeze, reg_HltFreeze, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic := '0';
+  signal reg_IsRetINT, reg_ChooseZero, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, reg_SPWrite, reg_IsINT, reg_IsRet, reg_Jump, reg_FlagRestore, reg_RegDst, reg_NeedsImmediate, reg_RemoveFreeze, reg_HltFreeze, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic                    := '0';
+  signal reg_ALUSource                                                                                                                                                                                                                                                     : std_logic_vector(1 downto 0) := "00";
 
   -- control multi-bit
   signal reg_AddressType, reg_BranchType : std_logic_vector(1 downto 0) := "00";

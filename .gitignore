@@ -23,3 +23,6 @@ scripts/*
 Thumbs.db
 # do file
 run.do
+/scripts/program.asm
+/scripts/out.mem
+/scripts/reg.mem
