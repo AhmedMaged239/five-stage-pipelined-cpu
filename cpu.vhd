@@ -59,8 +59,13 @@ architecture arch of cpu is
   signal ID_EX_Branch_Taken     : std_logic;
   signal ID_EX_Modify_flags     : std_logic;
 
+  -- normal forwared
   signal ID_EX_alu_sel                  : std_logic_vector(3 downto 0);
   signal ID_EX_Forward1, ID_EX_Forward2 : std_logic_vector(2 downto 0);
+
+  --  the STD glorious forward
+  signal ReadData2_sel  : std_logic_vector(1 downto 0);
+  signal RightReadData2:std_logic_vector(31 downto 0);
 
   signal ID_EX_PCUpdated : std_logic_vector(31 downto 0);
   signal ID_EX_SP        : std_logic_vector(31 downto 0);
@@ -122,6 +127,9 @@ architecture arch of cpu is
   signal EX_MEM_WriteOutput : std_logic;
   signal EX_MEM_IsSwap      : std_logic;
   -- Writeback Stagle signals
+
+signal RightWriteBack : std_logic_vector(31 downto 0);
+
   signal MEM_WB_ALU_RESULT      : std_logic_vector(31 downto 0);
   signal MEM_WB_IN              : std_logic_vector(31 downto 0);
   signal MEM_WB_MemoryRead_data : std_logic_vector(31 downto 0);
@@ -165,6 +173,18 @@ begin
       Forward1            => ID_EX_Forward1,
       Forward2            => ID_EX_Forward2
     );
+
+    std_push_forward_unit_inst: entity work.STD_PUSH_Forward_Unit port map(
+        EX_MEM_Rd               =>     EX_MEM_writeAddress
+        ,EX_MEM_RegWrite         =>    EX_MEM_RegWrite
+        ,MEM_WB_Rd               =>    MEM_WB_writeAddress
+        ,MEM_WB_RegWrite         =>    MEM_WB_RegWrite
+        ,ID_EX_Rt                =>    ID_EX_write_address
+       , EX_MEM_ReadAddress1     =>  EX_MEM_Rs
+       , MEM_WB_ReadAddress1     =>    MEM_WB_Rs
+       , Special_Forward         => ReadData2_sel
+    );
+
   flushingunit_inst: entity work.FlushingUnit
     port map (
       memory_read_hazard      => '0',
@@ -260,7 +280,7 @@ begin
       read_addr_1  => IF_ID_Rs,
       read_addr_2  => IF_ID_Rt,
       write_addr   => MEM_WB_writeAddress,
-      write_data   => MEM_WB_ALU_RESULT,
+      write_data   => RightWriteBack,
       read_data_1  => IF_ID_ReadData1_in,
       read_data_2  => IF_ID_ReadData2_in
     );
@@ -361,6 +381,12 @@ begin
                    MEM_WB_ReadData2  when ID_EX_Forward2 = "100" else
                    ID_EX_ALU_Source_Value;
 
+                  --  STD_PUSH forwarding unit
+  RightReadData2  <=  RightWriteBack when ReadData2_sel="01"
+                  else  EX_MEM_ALU_RESULT  when  ReadData2_sel="10"
+                  else   ID_EX_ReadData2;
+
+  
   alu_inst: entity work.ALU
     port map (
       clk          => clk,
@@ -387,7 +413,7 @@ begin
       OLD_SP_in        => ID_EX_SP,
       IN_in            => ID_EX_IN,
       ALU_RESULT_in    => ID_EX_alu_result,
-      ReadData2_in     => ID_EX_ReadData2,
+      ReadData2_in     => RightReadData2,
       ReadAddress1_in  => ID_EX_Rs,
       writeAddress_in  => ID_EX_write_address,
       INTindex_in      => ID_EX_INTindex,
@@ -429,6 +455,8 @@ begin
       WriteOutput_out  => EX_MEM_WriteOutput,
       IsSwap_out       => EX_MEM_IsSwap
     );
+
+    
   -- ============================== Memory Stage =============================
   mem_wb_reg_inst: entity work.MEM_WB_REG
     port map (
@@ -466,4 +494,7 @@ begin
       write_data   => MEM_WB_ReadData2,
       out_value    => out_port
     );
+
+      RightWriteBack<= MEM_WB_MemoryRead_data when MEM_WB_MemToReg="10"
+         else MEM_WB_ALU_RESULT ;
 end architecture;
