@@ -178,6 +178,7 @@ begin
   -- ============================== Fetch Stage ==============================
   pc_inc              <= std_logic_vector(unsigned(pc_out) + 1);
   take_branch_address <= ID_EX_Immediate when ID_EX_Branch_Taken = '1' else pc_inc;
+
   pc_inst: entity work.PC
     generic map (
       WIDTH => 32

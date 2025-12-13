@@ -16,6 +16,7 @@ entity ControlUnit is
         SPDir          : out std_logic;
         IsINT          : out std_logic;
         IsRet          : out std_logic;
+
         -- Execute
         Jump           : out std_logic;
         BranchType     : out std_logic_vector(1 downto 0);
@@ -23,15 +24,18 @@ entity ControlUnit is
         INTindex       : out std_logic_vector(1 downto 0);
         ALUSource      : out std_logic_vector(1 downto 0);
         RegDst         : out std_logic;
+
         -- ALUOP:out std_logic;
         -- DECODE 
         NeedsImmediate : out std_logic;
         RemoveFreeze   : out std_logic;
         HltFreeze      : out std_logic;
+
         -- WriteBack
         SPWrite        : out std_logic;
         MemToReg       : out std_logic_vector(1 downto 0);
         RegWrite       : out std_logic;
+
         -- SPInc:out std_logic ;
         WriteOutput    : out std_logic;
         IsSwap         : out std_logic
@@ -124,7 +128,7 @@ else
   -- INSTRUCTION THAT DOESN'T MATTER WHETHER THEY USE READ DATA2 OR IMM WILL USE READ DATA2
   RegDst <= '1' when OpCode = ADD_OP or OpCode = SUB_OP or OpCode = AND_OP or OpCode = IADD_OP else '0';
 
-  -- ALUOP<='1' WHEN 
+  -- ALUOP <='1' WHEN 
   MemToReg <= "01" when OpCode = IN_OP else
               "10" when OpCode = LDD_OP or OpCode = POP_OP else
               "00";

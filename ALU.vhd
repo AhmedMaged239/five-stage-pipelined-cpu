@@ -50,7 +50,7 @@ begin
   a_u <= resize(unsigned(A), 33);
   b_u <= resize(unsigned(B), 33);
 
-  process (A, B, ALU_Sel, a_u, b_u)
+  process (ALU_Sel, a_u, b_u)
   begin
     result_temp <= (others => '0');
 
