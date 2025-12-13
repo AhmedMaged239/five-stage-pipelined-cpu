@@ -15,8 +15,8 @@ end entity;
 
 architecture comb of FlushingUnit is
 begin
-  flush_if_stage <= branch_jump_taken or need_immediate_redirect or is_return_or_interrupt;
-  flush_id_stage <= memory_read_hazard or is_return_or_interrupt;
+  flush_if_stage <= branch_jump_taken or need_immediate_redirect or is_return_or_interrupt or memory_read_hazard;
+  flush_id_stage <= is_return_or_interrupt;
   flush_ex_stage <= is_return_or_interrupt;
 end architecture;
 

@@ -66,6 +66,7 @@ begin
     if (EX_MEM_memory_read = '1' or EX_MEM_memory_write = '1') then
       PC_Write <= '0';
       IF_ID_Write <= '0';
+      memory_read_hazard <= '1';
     end if;
 
     -- B. HLT STALL

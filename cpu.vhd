@@ -40,6 +40,8 @@ architecture arch of cpu is
   signal pc_inc, pc_out      : std_logic_vector(31 downto 0);
   signal take_branch_address : std_logic_vector(31 downto 0);
   signal memory_data         : std_logic_vector(31 downto 0);
+  signal memory_address      : std_logic_vector(17 downto 0);
+
   -- Decode Stage signals
   signal IF_ID_Rs, IF_ID_Rt, IF_ID_Rd           : std_logic_vector(2 downto 0);
   signal IF_ID_ReadData1_in, IF_ID_ReadData2_in : std_logic_vector(31 downto 0);
@@ -148,6 +150,7 @@ architecture arch of cpu is
   signal MEM_WB_Write       : std_logic;
   signal memory_read_hazard : std_logic;
   signal reset              : std_logic := '0';
+  signal RightWriteBack     : std_logic_vector(31 downto 0);
 begin
 
   -- ============================== Units  ==================================
@@ -217,10 +220,13 @@ begin
     port map (
       clock        => clk,
       reset        => '0',
-      write_enable => '1',
+      write_enable => PC_Write,
       write_data   => take_branch_address,
       pc_value     => pc_out
     );
+
+  memory_address <= EX_MEM_ALU_RESULT(17 downto 0) when EX_MEM_AddressType = "10" else
+                    pc_out(17 downto 0);
 
   id_memory_inst: entity work.ID_Memory
     generic map (
@@ -229,11 +235,12 @@ begin
     )
     port map (
       clk          => clk,
-      address_word => pc_out(17 downto 0),
+      address_word => memory_address,
       write_enable => MemoryWrite,
       write_data   => (others => '0'),
       read_data    => memory_data
     );
+
   if_id_reg_inst: entity work.IF_ID_REG
     port map (
       clk             => clk,
@@ -243,7 +250,7 @@ begin
       Instruction_in  => memory_data,
       IN_in           => in_port,
       IF_Flush        => IF_Flush,
-      IF_ID_Write     => '1',
+      IF_ID_Write     => IF_ID_Write,
 
       PCUpdated_out   => IF_ID_PCUpdated,
       SP_out          => IF_ID_SP,
@@ -292,7 +299,7 @@ begin
       read_addr_1  => IF_ID_Rs,
       read_addr_2  => IF_ID_Rt,
       write_addr   => MEM_WB_writeAddress,
-      write_data   => MEM_WB_ALU_RESULT,
+      write_data   => RightWriteBack,
       read_data_1  => IF_ID_ReadData1_in,
       read_data_2  => IF_ID_ReadData2_in
     );
@@ -300,7 +307,7 @@ begin
   id_ex_reg_inst: entity work.ID_EX_REG
     port map (
       clk                => clk,
-      ID_EX_Write        => '1',
+      ID_EX_Write        => ID_EX_Write,
       ID_EX_Flush        => ID_EX_Flush,
       PCchosen_in        => IF_ID_PCUpdated,
       SP_in              => IF_ID_SP,
@@ -412,7 +419,7 @@ begin
   ex_mem_reg_inst: entity work.EX_MEM_REG
     port map (
       clk              => clk,
-      EX_MEM_Write     => '1',
+      EX_MEM_Write     => EX_MEM_Write,
       EX_MEM_Flush     => EX_MEM_Flush,
 
       PCchosen_in      => ID_EX_PCUpdated,
@@ -465,10 +472,10 @@ begin
   mem_wb_reg_inst: entity work.MEM_WB_REG
     port map (
       clk                 => clk,
-      MEM_WB_Write        => '1',
+      MEM_WB_Write        => MEM_WB_Write,
       ALU_RESULT_in       => EX_MEM_ALU_RESULT,
       IN_in               => EX_MEM_IN,
-      MemoryRead_data_in  => (others => '0'),
+      MemoryRead_data_in  => memory_data,
       ReadData2_in        => EX_MEM_ReadData2,
       ReadAddress1_in     => EX_MEM_Rs,
       writeAddress_in     => EX_MEM_writeAddress,
@@ -498,4 +505,7 @@ begin
       write_data   => MEM_WB_ReadData2,
       out_value    => out_port
     );
+
+  RightWriteBack <= MEM_WB_MemoryRead_data when MEM_WB_MemToReg = "10" else
+                    MEM_WB_ALU_RESULT;
 end architecture;
