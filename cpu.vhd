@@ -139,6 +139,15 @@ architecture arch of cpu is
   signal IF_Flush     : std_logic;
   signal ID_EX_Flush  : std_logic;
   signal EX_MEM_Flush : std_logic;
+
+  -- Hazard Detection signals
+  signal PC_Write           : std_logic;
+  signal IF_ID_Write        : std_logic;
+  signal ID_EX_Write        : std_logic;
+  signal EX_MEM_Write       : std_logic;
+  signal MEM_WB_Write       : std_logic;
+  signal memory_read_hazard : std_logic;
+  signal reset              : std_logic := '0';
 begin
 
   -- ============================== Units  ==================================
@@ -165,9 +174,31 @@ begin
       Forward1            => ID_EX_Forward1,
       Forward2            => ID_EX_Forward2
     );
+
+  hazarddetection_inst: entity work.hazarddetection
+    port map (
+      reset               => reset,
+      opcode              => IF_ID_Instruction(31 downto 27),
+      EX_MEM_memory_write => EX_MEM_MemoryWrite,
+      EX_MEM_memory_read  => EX_MEM_MemoryRead,
+      ID_EX_memory_read   => ID_EX_MemoryRead,
+      ID_EX_rt            => ID_EX_rt,
+      IF_ID_rs            => IF_ID_rs,
+      IF_ID_rt            => IF_ID_rt,
+      int_stall           => IsINT,
+      swap_stall          => IsSwap,
+      hlt_stall           => HltFreeze,
+      PC_Write            => PC_Write,
+      IF_ID_Write         => IF_ID_Write,
+      ID_EX_Write         => ID_EX_Write,
+      EX_MEM_Write        => EX_MEM_Write,
+      MEM_WB_Write        => MEM_WB_Write,
+      memory_read_hazard  => memory_read_hazard
+    );
+
   flushingunit_inst: entity work.FlushingUnit
     port map (
-      memory_read_hazard      => '0',
+      memory_read_hazard      => memory_read_hazard,
       need_immediate_redirect => NeedsImmediate,
       is_return_or_interrupt  => EX_MEM_IsRetINT,
       branch_jump_taken       => ID_EX_Branch_Taken,
