@@ -14,6 +14,8 @@ set include_flush_signals 0
 -- Waves
 add wave -divider "General Signals"
 add wave sim:/cpu/clk 
+add wave -radix hex sim:/cpu/in_port 
+add wave -radix hex sim:/cpu/out_port 
 add wave -divider "Important Signals"
 add wave -radix hex  sim:/cpu/pc_out
 add wave  sim:/cpu/debug_instruction_inst/instruction
@@ -178,5 +180,6 @@ mem load -i D:/Projects/arch-pipelined-cpu/scripts/out.mem /cpu/id_memory_inst/m
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/reg.mem /cpu/registerfile_inst/registers
 
 -- Force values
+force -freeze sim:/cpu/in_port 00000001 0
 force -freeze sim:/cpu/clk 0 0, 1 {50 ps} -r 100
 run
