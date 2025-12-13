@@ -1,1 +1,2 @@
-LDM R3, 14
+OUT R0
+IN R1
