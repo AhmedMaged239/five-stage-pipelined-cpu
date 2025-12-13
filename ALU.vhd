@@ -20,7 +20,8 @@ architecture Behavioral of ALU is
 
   signal a_u                                  : unsigned(32 downto 0);
   signal b_u                                  : unsigned(32 downto 0);
-  signal zero_flag, negative_flag, carry_flag : std_logic := '0';
+  signal negative_flag, carry_flag : std_logic := '0';
+  signal zero_flag: std_logic := '0';
 begin
   process (clk)
   begin

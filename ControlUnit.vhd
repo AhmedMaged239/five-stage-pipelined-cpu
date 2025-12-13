@@ -94,6 +94,7 @@ begin
   NeedsImmediate <= '1' when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JZ_OP or OpCode = JN_OP or OpCode = JC_OP or OpCode = JMP_OP or OpCode = CALL_OP else
                     '0';
 
+                    --! this is totally a wrong control signal
   ChooseZero <= '1' when OpCode = RTI_OP else
                 '0';
 
@@ -122,7 +123,7 @@ else
               "11" when OpCode = INT_M3_OP else
               "00";
 
-  ALUSource <= "01" when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JMP_OP or OpCode = JZ_OP or OpCode = JC_OP or OpCode = JN_OP else
+  ALUSource <= "01" when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JMP_OP or OpCode = JZ_OP or OpCode = JC_OP or OpCode = JN_OP   else
                "10" when OpCode = IN_OP else
                "00";
   -- INSTRUCTION THAT DOESN'T MATTER WHETHER THEY USE READ DATA2 OR IMM WILL USE READ DATA2

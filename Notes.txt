@@ -1,4 +1,4 @@
-py assembler.py ./program.cpu .\out.mem
+py assembler.py ./program.ASM .\out.mem
 
 If you had some error during running the .do file 
 put the path between "" like the following:
