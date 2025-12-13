@@ -181,7 +181,7 @@ with open(in_file, "r") as f:
                     output.append(get_immediate(operand3))
                 elif (instruction in OFFSET_INSTRUCTIONS):
                     output.append(output_instruction([INST_OP_CODES[instruction], get_reg(
-                        operand3), get_reg("r0"), get_reg(operand1)]))
+                        operand3), get_reg(operand1)]))
                     output.append(get_immediate(operand2))
                 else:
                     output.append(output_instruction([INST_OP_CODES[instruction], get_reg(
