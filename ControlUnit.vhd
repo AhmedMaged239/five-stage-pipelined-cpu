@@ -21,7 +21,7 @@ entity ControlUnit is
         BranchType     : out std_logic_vector(1 downto 0);
         FlagRestore    : out std_logic;
         INTindex       : out std_logic_vector(1 downto 0);
-        ALUSource      : out std_logic;
+        ALUSource      : out std_logic_vector(1 downto 0);
         RegDst         : out std_logic;
         -- ALUOP:out std_logic;
         -- DECODE 
@@ -118,8 +118,9 @@ else
               "11" when OpCode = INT_M3_OP else
               "00";
 
-  ALUSource <= '1' when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JMP_OP or OpCode = JZ_OP or OpCode = JC_OP or OpCode = JN_OP else
-               '0';
+  ALUSource <= "01" when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JMP_OP or OpCode = JZ_OP or OpCode = JC_OP or OpCode = JN_OP else
+               "10" when OpCode = IN_OP else
+               "00";
   -- INSTRUCTION THAT DOESN'T MATTER WHETHER THEY USE READ DATA2 OR IMM WILL USE READ DATA2
   RegDst <= '1' when OpCode = ADD_OP or OpCode = SUB_OP or OpCode = AND_OP or OpCode = IADD_OP else '0';
 

@@ -5,9 +5,12 @@ transcript
 *.vstf
 *.mpf
 *.mti
+*.bak
 _info/
 vsim.wlf
 *.ucdb
+
+
 
 # VS Code local settings
 .vscode/
@@ -17,3 +20,8 @@ vsim.wlf
 Thumbs.db
 # do file
 run.do
+
+# Ignore all inside scripts folder except the assembler.py file itself
+/scripts/program.asm
+/scripts/out.mem
+/scripts/reg.mem

@@ -1,0 +1,5 @@
+py assembler.py ./program.cpu .\out.mem
+
+If you had some error during running the .do file 
+put the path between "" like the following:
+mem load -i "G:/Study/CMP 2 1/Computer Architecature/Project/arch-pipelined-cpu/scripts/out.mem" /cpu/id_memory_inst/mem
