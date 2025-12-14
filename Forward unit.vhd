@@ -63,9 +63,12 @@ begin
               "100" when (F1_swap_mem_hit = '1') else
               "000";
 
+  -- hope this ordering for the swap doesn't cause an issue
   Forward2 <= "001" when (F2_ex_hit = '1' or F2_sp_alu = '1') else
+              "010" when (F2_mem_hit = '1') else
               "011" when (F2_swap_ex_hit = '1') else
-              "010" when (F2_mem_hit = '1' or F2_sp_mem = '1') else
               "100" when (F2_swap_mem_hit = '1') else
+              "101" when (F2_sp_alu = '1') else
+              "110" when (F2_sp_mem = '1') else
               "000";
 end architecture;

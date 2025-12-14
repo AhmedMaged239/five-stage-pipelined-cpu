@@ -75,14 +75,27 @@ begin
   begin
     if (rising_edge(clk)) then
       if (EX_MEM_Flush = '1') then
+        -- 3-bit signals
+        reg_ReadAddress1 <= "000";
+        reg_writeAddress <= "000";
+
+        -- single-bit signals
+        reg_IsRetINT <= '0';
         reg_ChooseZero <= '0';
+        reg_CallOrINT <= '0';
         reg_MemoryRead <= '0';
         reg_MemoryWrite <= '0';
+        reg_SPDir <= '0';
         reg_SPWrite <= '0';
         reg_IsINT <= '0';
         reg_IsRet <= '0';
         reg_RegWrite <= '0';
+        reg_WriteOutput <= '0';
         reg_IsSwap <= '0';
+
+        -- 2-bit signals
+        reg_AddressType <= "00";
+        reg_MemToReg <= "00";
       elsif (EX_MEM_Write = '1') then
         reg_PCchosen <= PCchosen_in;
         reg_OLD_SP <= OLD_SP_in;

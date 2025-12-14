@@ -165,6 +165,35 @@ architecture arch of cpu is
 begin
 
   -- ============================== Units  ==================================
+  controlunit_inst: entity work.ControlUnit
+    port map (
+      OpCode         => IF_ID_Instruction(31 downto 27),
+      reset          => '0',
+      IsRetINT       => IsRetINT,
+      ChooseZero     => ChooseZero,
+      CallOrINT      => CallOrINT,
+      AddressType    => AddressType,
+      MemoryRead     => MemoryRead,
+      MemoryWrite    => MemoryWrite,
+      SPDir          => SPDir,
+      Jump           => Jump,
+      BranchType     => BranchType,
+      FlagRestore    => FlagRestore,
+      INTindex       => INTindex,
+      ALUSource      => ALUSource,
+      RegDst         => RegDst,
+      NeedsImmediate => NeedsImmediate,
+      RemoveFreeze   => RemoveFreeze,
+      HltFreeze      => HltFreeze,
+      MemToReg       => MemToReg,
+      RegWrite       => RegWrite,
+      WriteOutput    => WriteOutput,
+      IsSwap         => IsSwap,
+      SPWrite        => SPWrite,
+      IsINT          => IsINT,
+      IsRet          => IsRet
+    );
+
   debug_instruction_inst: entity work.debug_instruction
     port map (
       memory_data => memory_data
@@ -211,6 +240,7 @@ begin
       memory_read_hazard  => memory_read_hazard,
       memory_use_hazard   => memory_use_hazard
     );
+
   need_immediate_redirect <= (NeedsImmediate and not EX_MEM_MemoryRead and not EX_MEM_MemoryWrite);
   flushingunit_inst: entity work.FlushingUnit
     port map (
@@ -273,7 +303,8 @@ begin
       clk             => clk,
       -- update this for int so that it chooses between pc_inc and pc_out
       PCchosen_in     => pc_inc,
-      SP_in           => sp_value,
+      -- this isn't needed anymore
+      SP_in           => (others => '0'),
       Instruction_in  => memory_data,
       IN_in           => in_port,
       IF_Flush        => IF_Flush,
@@ -285,35 +316,6 @@ begin
       IN_out          => IF_ID_IN
     );
   -- ============================== Decode Stage =============================
-  controlunit_inst: entity work.ControlUnit
-    port map (
-      OpCode         => IF_ID_Instruction(31 downto 27),
-      reset          => '0',
-      IsRetINT       => IsRetINT,
-      ChooseZero     => ChooseZero,
-      CallOrINT      => CallOrINT,
-      AddressType    => AddressType,
-      MemoryRead     => MemoryRead,
-      MemoryWrite    => MemoryWrite,
-      SPDir          => SPDir,
-      Jump           => Jump,
-      BranchType     => BranchType,
-      FlagRestore    => FlagRestore,
-      INTindex       => INTindex,
-      ALUSource      => ALUSource,
-      RegDst         => RegDst,
-      NeedsImmediate => NeedsImmediate,
-      RemoveFreeze   => RemoveFreeze,
-      HltFreeze      => HltFreeze,
-      MemToReg       => MemToReg,
-      RegWrite       => RegWrite,
-      WriteOutput    => WriteOutput,
-      IsSwap         => IsSwap,
-      SPWrite        => SPWrite,
-      IsINT          => IsINT,
-      IsRet          => IsRet
-    );
-
   IF_ID_Rs <= IF_ID_Instruction(26 downto 24);
   IF_ID_Rt <= IF_ID_Instruction(23 downto 21);
   IF_ID_Rd <= IF_ID_Instruction(20 downto 18);
@@ -337,7 +339,7 @@ begin
       ID_EX_Write        => ID_EX_Write,
       ID_EX_Flush        => ID_EX_Flush,
       PCchosen_in        => IF_ID_PCUpdated,
-      SP_in              => IF_ID_SP,
+      SP_in              => sp_value,
       IN_in              => IF_ID_IN,
       ReadData2_in       => IF_ID_ReadData2_in,
       ReadData1_in       => IF_ID_ReadData1_in,
@@ -427,6 +429,8 @@ begin
                    RightWriteBack    when ID_EX_Forward2 = "010" else
                    EX_MEM_ReadData2  when ID_EX_Forward2 = "011" else
                    MEM_WB_ReadData2  when ID_EX_Forward2 = "100" else
+                   EX_MEM_ALU_RESULT when ID_EX_Forward2 = "101" else
+                   MEM_WB_ALU_RESULT when ID_EX_Forward2 = "110" else
                    ID_EX_ALU_Source_Value;
 
   --  STD_PUSH forwarding unit

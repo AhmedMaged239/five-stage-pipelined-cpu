@@ -103,9 +103,8 @@ with open(in_file, "r") as f:
     instruction_index = 0
 
     for index, line in enumerate(lines):
-        if (line.startswith("--")):
+        if (line.startswith("--") or line.strip() == ""):
             continue
-
         match = re.search(r'^(?P<label>\w+):', line)
 
         if (match):
@@ -113,16 +112,15 @@ with open(in_file, "r") as f:
             labels[label.lower()] = instruction_index
             lines[index] = line.split(":")[1]
 
-        sections = re.findall(r"\w+", line)
+        sections = re.findall(r"\w+", lines[index])
         instruction = [item.lower() for item in sections][0]
-
         if (instruction in IMMEDIATE_INSTRUCTIONS):
             instruction_index = instruction_index + 1
 
         instruction_index = instruction_index + 1
 
     for line in lines:
-        if (line.startswith("--")):
+        if (line.startswith("--") or line.strip() == ""):
             continue
 
         sections = re.findall(r"\w+", line)
