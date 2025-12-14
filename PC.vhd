@@ -8,11 +8,12 @@ entity PC is
     WIDTH : integer := 32
   );
   port (
-    clock        : in  std_logic;
-    reset        : in  std_logic;
-    write_enable : in  std_logic;
-    write_data   : in  std_logic_vector(WIDTH - 1 downto 0);
-    pc_value     : out std_logic_vector(WIDTH - 1 downto 0)
+    clock           : in  std_logic;
+    reset           : in  std_logic;
+    initial_address : in  std_logic_vector(17 downto 0);
+    write_enable    : in  std_logic;
+    write_data      : in  std_logic_vector(WIDTH - 1 downto 0);
+    pc_value        : out std_logic_vector(WIDTH - 1 downto 0)
   );
 end entity;
 

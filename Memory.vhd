@@ -9,6 +9,7 @@ entity ID_Memory is
   );
   port (
     clk          : in  std_logic;
+    reset        : in  std_logic;
     address_word : in  std_logic_vector(ADDR_WIDTH - 1 downto 0);
     write_enable : in  std_logic;
     write_data   : in  std_logic_vector(DATA_WIDTH - 1 downto 0);
@@ -18,7 +19,8 @@ end entity;
 
 architecture rtl of ID_Memory is
   type ram_t is array (0 to (2 ** ADDR_WIDTH) - 1) of std_logic_vector(DATA_WIDTH - 1 downto 0);
-  signal mem : ram_t;
+  signal mem        : ram_t;
+  signal address_in : std_logic_vector(ADDR_WIDTH - 1 downto 0);
 begin
   read_data <= mem(to_integer(unsigned(address_word)));
 
