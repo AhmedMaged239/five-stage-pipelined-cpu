@@ -156,8 +156,9 @@ architecture arch of cpu is
   signal EX_MEM_Write       : std_logic;
   signal MEM_WB_Write       : std_logic;
   signal memory_read_hazard : std_logic;
-  signal reset              : std_logic := '0';
-  signal RightWriteBack     : std_logic_vector(31 downto 0);
+  signal memory_use_hazard  : std_logic;
+
+  signal reset : std_logic := '0';
 begin
 
   -- ============================== Units  ==================================
@@ -170,6 +171,7 @@ begin
     port map (
       ID_EX_Rs            => ID_EX_Rs,
       ID_EX_Rt            => ID_EX_Rt,
+      ID_EX_ALUSource     => ID_EX_ALUSource,
       ID_EX_SPWrite       => ID_EX_SPWrite,
       EX_MEM_RegWrite     => EX_MEM_RegWrite,
       EX_MEM_writeAddress => EX_MEM_writeAddress,
@@ -185,340 +187,342 @@ begin
       Forward2            => ID_EX_Forward2
     );
 
-  <<<<<<< HEAD hazarddetection_inst: entity work.hazarddetection port map (
-    reset => reset, opcode => IF_ID_Instruction(31 downto 27), EX_MEM_memory_write => EX_MEM_MemoryWrite, EX_MEM_memory_read => EX_MEM_MemoryRead, ID_EX_memory_read => ID_EX_MemoryRead, ID_EX_rt => ID_EX_rt, IF_ID_rs => IF_ID_rs, IF_ID_rt => IF_ID_rt, int_stall => IsINT, swap_stall => IsSwap, hlt_stall => HltFreeze, PC_Write => PC_Write, IF_ID_Write => IF_ID_Write, ID_EX_Write => ID_EX_Write, EX_MEM_Write => EX_MEM_Write, MEM_WB_Write => MEM_WB_Write, memory_read_hazard => memory_read_hazard = = = = = = = std_push_forward_unit_inst: entity work.STD_PUSH_Forward_Unit port map (
-      EX_MEM_Rd           => EX_MEM_writeAddress,
-      EX_MEM_RegWrite     => EX_MEM_RegWrite,
-      MEM_WB_Rd           => MEM_WB_writeAddress,
-      MEM_WB_RegWrite     => MEM_WB_RegWrite,
-      ID_EX_Rt            => ID_EX_write_address,
-      EX_MEM_ReadAddress1 => EX_MEM_Rs,
-      MEM_WB_ReadAddress1 => MEM_WB_Rs,
-      Special_Forward     => ReadData2_sel>>>>>> > origin / main
-  );
+  hazarddetection_inst: entity work.hazarddetection
+    port map (
+      reset               => reset,
+      opcode              => IF_ID_Instruction(31 downto 27),
+      EX_MEM_memory_write => EX_MEM_MemoryWrite,
+      EX_MEM_memory_read  => EX_MEM_MemoryRead,
+      ID_EX_memory_read   => ID_EX_MemoryRead,
+      ID_EX_rt            => ID_EX_rt,
+      IF_ID_rs            => IF_ID_rs,
+      IF_ID_rt            => IF_ID_rt,
+      int_stall           => IsINT,
+      swap_stall          => IsSwap,
+      hlt_stall           => HltFreeze,
+      PC_Write            => PC_Write,
+      IF_ID_Write         => IF_ID_Write,
+      ID_EX_Write         => ID_EX_Write,
+      EX_MEM_Write        => EX_MEM_Write,
+      MEM_WB_Write        => MEM_WB_Write,
+      memory_read_hazard  => memory_read_hazard,
+      memory_use_hazard   => memory_use_hazard
+    );
 
-  flushingunit_inst: entity work.FlushingUnit port map (
-    memory_read_hazard      => memory_read_hazard,
-    need_immediate_redirect => NeedsImmediate,
-    is_return_or_interrupt  => EX_MEM_IsRetINT,
-    branch_jump_taken       => ID_EX_Branch_Taken,
-    flush_if_stage          => IF_Flush,
-    flush_id_stage          => ID_EX_Flush,
-    flush_ex_stage          => EX_MEM_Flush
-  );
+  flushingunit_inst: entity work.FlushingUnit
+    port map (
+      memory_read_hazard      => memory_read_hazard,
+      memory_use_hazard       => memory_use_hazard,
+      need_immediate_redirect => NeedsImmediate,
+      is_return_or_interrupt  => EX_MEM_IsRetINT,
+      branch_jump_taken       => ID_EX_Branch_Taken,
+      flush_if_stage          => IF_Flush,
+      flush_id_stage          => ID_EX_Flush,
+      flush_ex_stage          => EX_MEM_Flush
+    );
   -- ============================== Fetch Stage ==============================
-  pc_inc <= std_logic_vector(unsigned(pc_out) + 1);
-  take_branch_address <= ID_EX_Immediate when ID_EX_Branch_Taken = '1'
-else
-  pc_inc;
+  pc_inc              <= std_logic_vector(unsigned(pc_out) + 1);
+  take_branch_address <= ID_EX_Immediate when ID_EX_Branch_Taken = '1' else pc_inc;
 
-  pc_inst: entity work.PC generic map (
-    WIDTH => 32
-  ) port map (
-    clock        => clk,
-    reset        => '0',
-    write_enable => PC_Write,
-    write_data   => take_branch_address,
-    pc_value     => pc_out
-  );
+  pc_inst: entity work.PC
+    generic map (
+      WIDTH => 32
+    )
+    port map (
+      clock        => clk,
+      reset        => '0',
+      write_enable => PC_Write,
+      write_data   => take_branch_address,
+      pc_value     => pc_out
+    );
 
-  memory_address <= EX_MEM_ALU_RESULT(17 downto 0) when EX_MEM_AddressType = "10"
-else
-  pc_out(17 downto 0);
+  memory_address <= EX_MEM_ALU_RESULT(17 downto 0) when EX_MEM_AddressType = "10" else
+                    pc_out(17 downto 0);
 
-  id_memory_inst: entity work.ID_Memory generic map (
-    ADDR_WIDTH => 18,
-    DATA_WIDTH => 32
-  ) port map (
-    clk          => clk,
-    address_word => memory_address,
-    write_enable => MemoryWrite,
-    write_data   => (others => '0'),
-    read_data    => memory_data
-  );
+  id_memory_inst: entity work.ID_Memory
+    generic map (
+      ADDR_WIDTH => 18,
+      DATA_WIDTH => 32
+    )
+    port map (
+      clk          => clk,
+      address_word => memory_address,
+      write_enable => EX_MEM_MemoryWrite,
+      write_data   => EX_MEM_ReadData2,
+      read_data    => memory_data
+    );
 
-  if_id_reg_inst: entity work.IF_ID_REG port map (
-    clk             => clk,
-    -- update this for int so that it chooses between pc_inc and pc_out
-    PCchosen_in     => pc_inc,
-    SP_in           => (others => '0'),
-    Instruction_in  => memory_data,
-    IN_in           => in_port,
-    IF_Flush        => IF_Flush,
-    IF_ID_Write     => IF_ID_Write,
+  if_id_reg_inst: entity work.IF_ID_REG
+    port map (
+      clk             => clk,
+      -- update this for int so that it chooses between pc_inc and pc_out
+      PCchosen_in     => pc_inc,
+      SP_in           => (others => '0'),
+      Instruction_in  => memory_data,
+      IN_in           => in_port,
+      IF_Flush        => IF_Flush,
+      IF_ID_Write     => IF_ID_Write,
 
-    PCUpdated_out   => IF_ID_PCUpdated,
-    SP_out          => IF_ID_SP,
-    Instruction_out => IF_ID_Instruction,
-    IN_out          => IF_ID_IN
-  );
+      PCUpdated_out   => IF_ID_PCUpdated,
+      SP_out          => IF_ID_SP,
+      Instruction_out => IF_ID_Instruction,
+      IN_out          => IF_ID_IN
+    );
   -- ============================== Decode Stage =============================
-  controlunit_inst: entity work.ControlUnit port map (
-    OpCode         => IF_ID_Instruction(31 downto 27),
-    reset          => '0',
-    IsRetINT       => IsRetINT,
-    ChooseZero     => ChooseZero,
-    CallOrINT      => CallOrINT,
-    AddressType    => AddressType,
-    MemoryRead     => MemoryRead,
-    MemoryWrite    => MemoryWrite,
-    SPDir          => SPDir,
-    Jump           => Jump,
-    BranchType     => BranchType,
-    FlagRestore    => FlagRestore,
-    INTindex       => INTindex,
-    ALUSource      => ALUSource,
-    RegDst         => RegDst,
-    NeedsImmediate => NeedsImmediate,
-    RemoveFreeze   => RemoveFreeze,
-    HltFreeze      => HltFreeze,
-    MemToReg       => MemToReg,
-    RegWrite       => RegWrite,
-    WriteOutput    => WriteOutput,
-    IsSwap         => IsSwap,
-    SPWrite        => SPWrite,
-    IsINT          => IsINT,
-    IsRet          => IsRet
-  );
+  controlunit_inst: entity work.ControlUnit
+    port map (
+      OpCode         => IF_ID_Instruction(31 downto 27),
+      reset          => '0',
+      IsRetINT       => IsRetINT,
+      ChooseZero     => ChooseZero,
+      CallOrINT      => CallOrINT,
+      AddressType    => AddressType,
+      MemoryRead     => MemoryRead,
+      MemoryWrite    => MemoryWrite,
+      SPDir          => SPDir,
+      Jump           => Jump,
+      BranchType     => BranchType,
+      FlagRestore    => FlagRestore,
+      INTindex       => INTindex,
+      ALUSource      => ALUSource,
+      RegDst         => RegDst,
+      NeedsImmediate => NeedsImmediate,
+      RemoveFreeze   => RemoveFreeze,
+      HltFreeze      => HltFreeze,
+      MemToReg       => MemToReg,
+      RegWrite       => RegWrite,
+      WriteOutput    => WriteOutput,
+      IsSwap         => IsSwap,
+      SPWrite        => SPWrite,
+      IsINT          => IsINT,
+      IsRet          => IsRet
+    );
 
   IF_ID_Rs <= IF_ID_Instruction(26 downto 24);
   IF_ID_Rt <= IF_ID_Instruction(23 downto 21);
   IF_ID_Rd <= IF_ID_Instruction(20 downto 18);
 
-  registerfile_inst: entity work.RegisterFile port map (
-    clk          => clk,
-    rst          => '0',
-    write_enable => MEM_WB_RegWrite,
-    read_addr_1  => IF_ID_Rs,
-    read_addr_2  => IF_ID_Rt,
-    write_addr   => MEM_WB_writeAddress,
-    write_data   => RightWriteBack,
-    read_data_1  => IF_ID_ReadData1_in,
-    read_data_2  => IF_ID_ReadData2_in
-  );
+  registerfile_inst: entity work.RegisterFile
+    port map (
+      clk          => clk,
+      rst          => '0',
+      write_enable => MEM_WB_RegWrite,
+      read_addr_1  => IF_ID_Rs,
+      read_addr_2  => IF_ID_Rt,
+      write_addr   => MEM_WB_writeAddress,
+      write_data   => RightWriteBack,
+      read_data_1  => IF_ID_ReadData1_in,
+      read_data_2  => IF_ID_ReadData2_in
+    );
 
-  id_ex_reg_inst: entity work.ID_EX_REG port map (
-    clk                => clk,
-    ID_EX_Write        => ID_EX_Write,
-    ID_EX_Flush        => ID_EX_Flush,
-    PCchosen_in        => IF_ID_PCUpdated,
-    SP_in              => IF_ID_SP,
-    IN_in              => IF_ID_IN,
-    ReadData2_in       => IF_ID_ReadData2_in,
-    ReadData1_in       => IF_ID_ReadData1_in,
-    Immediate_in       => memory_data,
-    ReadAddress1       => IF_ID_Rs,
-    Rt                 => IF_ID_Rt,
-    Rd                 => IF_ID_Rd,
-    FuncCode           => IF_ID_Instruction(31 downto 27),
+  id_ex_reg_inst: entity work.ID_EX_REG
+    port map (
+      clk                => clk,
+      ID_EX_Write        => ID_EX_Write,
+      ID_EX_Flush        => ID_EX_Flush,
+      PCchosen_in        => IF_ID_PCUpdated,
+      SP_in              => IF_ID_SP,
+      IN_in              => IF_ID_IN,
+      ReadData2_in       => IF_ID_ReadData2_in,
+      ReadData1_in       => IF_ID_ReadData1_in,
+      Immediate_in       => memory_data,
+      ReadAddress1       => IF_ID_Rs,
+      Rt                 => IF_ID_Rt,
+      Rd                 => IF_ID_Rd,
+      FuncCode           => IF_ID_Instruction(31 downto 27),
 
-    IsRetINT           => IsRetINT,
-    ChooseZero         => ChooseZero,
-    CallOrINT          => CallOrINT,
-    AddressType        => AddressType,
-    MemoryRead         => MemoryRead,
-    MemoryWrite        => MemoryWrite,
-    SPDir              => SPDir,
-    SPWrite            => SPWrite,
-    IsINT              => IsINT,
-    IsRet              => IsRet,
-    Jump               => Jump,
-    BranchType         => BranchType,
-    FlagRestore        => FlagRestore,
-    INTindex           => INTindex,
-    ALUSource          => ALUSource,
-    RegDst             => RegDst,
-    NeedsImmediate     => NeedsImmediate,
-    RemoveFreeze       => RemoveFreeze,
-    HltFreeze          => HltFreeze,
-    MemToReg           => MemToReg,
-    RegWrite           => RegWrite,
-    WriteOutput        => WriteOutput,
-    IsSwap             => IsSwap,
+      IsRetINT           => IsRetINT,
+      ChooseZero         => ChooseZero,
+      CallOrINT          => CallOrINT,
+      AddressType        => AddressType,
+      MemoryRead         => MemoryRead,
+      MemoryWrite        => MemoryWrite,
+      SPDir              => SPDir,
+      SPWrite            => SPWrite,
+      IsINT              => IsINT,
+      IsRet              => IsRet,
+      Jump               => Jump,
+      BranchType         => BranchType,
+      FlagRestore        => FlagRestore,
+      INTindex           => INTindex,
+      ALUSource          => ALUSource,
+      RegDst             => RegDst,
+      NeedsImmediate     => NeedsImmediate,
+      RemoveFreeze       => RemoveFreeze,
+      HltFreeze          => HltFreeze,
+      MemToReg           => MemToReg,
+      RegWrite           => RegWrite,
+      WriteOutput        => WriteOutput,
+      IsSwap             => IsSwap,
 
-    PCUpdated_out      => ID_EX_PCUpdated,
-    SP_out             => ID_EX_SP,
-    IN_out             => ID_EX_IN,
-    ReadData2_out      => ID_EX_ReadData2,
-    ReadData1_out      => ID_EX_ReadData1,
-    Immediate_out      => ID_EX_Immediate,
-    ReadAddress1_out   => ID_EX_Rs,
-    Rt_out             => ID_EX_Rt,
-    Rd_out             => ID_EX_Rd,
-    FuncCode_out       => ID_EX_FuncCode,
-    IsRetINT_out       => ID_EX_IsRetINT,
-    ChooseZero_out     => ID_EX_ChooseZero,
-    CallOrINT_out      => ID_EX_CallOrINT,
-    AddressType_out    => ID_EX_AddressType,
-    MemoryRead_out     => ID_EX_MemoryRead,
-    MemoryWrite_out    => ID_EX_MemoryWrite,
-    SPDir_out          => ID_EX_SPDir,
-    SPWrite_out        => ID_EX_SPWrite,
-    IsINT_out          => ID_EX_IsINT,
-    IsRet_out          => ID_EX_IsRet,
-    Jump_out           => ID_EX_Jump,
-    BranchType_out     => ID_EX_BranchType,
-    FlagRestore_out    => ID_EX_FlagRestore,
-    INTindex_out       => ID_EX_INTindex,
-    ALUSource_out      => ID_EX_ALUSource,
-    RegDst_out         => ID_EX_RegDst,
-    NeedsImmediate_out => ID_EX_NeedsImmediate,
-    RemoveFreeze_out   => ID_EX_RemoveFreeze,
-    HltFreeze_out      => ID_EX_HltFreeze,
-    MemToReg_out       => ID_EX_MemToReg,
-    RegWrite_out       => ID_EX_RegWrite,
-    WriteOutput_out    => ID_EX_WriteOutput,
-    IsSwap_out         => ID_EX_IsSwap
-  );
+      PCUpdated_out      => ID_EX_PCUpdated,
+      SP_out             => ID_EX_SP,
+      IN_out             => ID_EX_IN,
+      ReadData2_out      => ID_EX_ReadData2,
+      ReadData1_out      => ID_EX_ReadData1,
+      Immediate_out      => ID_EX_Immediate,
+      ReadAddress1_out   => ID_EX_Rs,
+      Rt_out             => ID_EX_Rt,
+      Rd_out             => ID_EX_Rd,
+      FuncCode_out       => ID_EX_FuncCode,
+      IsRetINT_out       => ID_EX_IsRetINT,
+      ChooseZero_out     => ID_EX_ChooseZero,
+      CallOrINT_out      => ID_EX_CallOrINT,
+      AddressType_out    => ID_EX_AddressType,
+      MemoryRead_out     => ID_EX_MemoryRead,
+      MemoryWrite_out    => ID_EX_MemoryWrite,
+      SPDir_out          => ID_EX_SPDir,
+      SPWrite_out        => ID_EX_SPWrite,
+      IsINT_out          => ID_EX_IsINT,
+      IsRet_out          => ID_EX_IsRet,
+      Jump_out           => ID_EX_Jump,
+      BranchType_out     => ID_EX_BranchType,
+      FlagRestore_out    => ID_EX_FlagRestore,
+      INTindex_out       => ID_EX_INTindex,
+      ALUSource_out      => ID_EX_ALUSource,
+      RegDst_out         => ID_EX_RegDst,
+      NeedsImmediate_out => ID_EX_NeedsImmediate,
+      RemoveFreeze_out   => ID_EX_RemoveFreeze,
+      HltFreeze_out      => ID_EX_HltFreeze,
+      MemToReg_out       => ID_EX_MemToReg,
+      RegWrite_out       => ID_EX_RegWrite,
+      WriteOutput_out    => ID_EX_WriteOutput,
+      IsSwap_out         => ID_EX_IsSwap
+    );
   -- ============================== Execute Stage ============================
-  ID_EX_write_address <= ID_EX_Rd when ID_EX_RegDst = '1'
-else
-  ID_EX_Rt;
-  alu_control_inst: entity work.ALU_Control port map (
-    OpCode       => ID_EX_FuncCode,
-    ALU_Sel      => ID_EX_alu_sel,
-    Modify_flags => ID_EX_Modify_flags
-  );
-  ID_EX_ALU_Source_Value <= ID_EX_Immediate when ID_EX_ALUSource = "01"
-else
-  ID_EX_IN when ID_EX_ALUSource = "10"
-else
-  ID_EX_ReadData2;
+  ID_EX_write_address <= ID_EX_Rd when ID_EX_RegDst = '1' else ID_EX_Rt;
+  alu_control_inst: entity work.ALU_Control
+    port map (
+      OpCode       => ID_EX_FuncCode,
+      ALU_Sel      => ID_EX_alu_sel,
+      Modify_flags => ID_EX_Modify_flags
+    );
+  ID_EX_ALU_Source_Value <= ID_EX_Immediate when ID_EX_ALUSource = "01" else ID_EX_IN when ID_EX_ALUSource = "10" else ID_EX_ReadData2;
 
-  ID_EX_ALU_Op1 <= EX_MEM_ALU_RESULT when ID_EX_Forward1 = "001"
-else
-  MEM_WB_ALU_RESULT when ID_EX_Forward1 = "010"
-else
-  EX_MEM_ReadData2 when ID_EX_Forward1 = "011"
-else
-  MEM_WB_ReadData2 when ID_EX_Forward1 = "100"
-else
-  ID_EX_ReadData1;
+  ID_EX_ALU_Op1 <= EX_MEM_ALU_RESULT when ID_EX_Forward1 = "001" else
+                   RightWriteBack    when ID_EX_Forward1 = "010" else
+                   EX_MEM_ReadData2  when ID_EX_Forward1 = "011" else
+                   MEM_WB_ReadData2  when ID_EX_Forward1 = "100" else
+                   ID_EX_ReadData1;
 
-  ID_EX_ALU_Op2 <= EX_MEM_ALU_RESULT when ID_EX_Forward2 = "001"
-else
-  MEM_WB_ALU_RESULT when ID_EX_Forward2 = "010"
-else
-  EX_MEM_ReadData2 when ID_EX_Forward2 = "011"
-else
-  MEM_WB_ReadData2 when ID_EX_Forward2 = "100"
-else
-  ID_EX_ALU_Source_Value;
+  ID_EX_ALU_Op2 <= EX_MEM_ALU_RESULT when ID_EX_Forward2 = "001" else
+                   RightWriteBack    when ID_EX_Forward2 = "010" else
+                   EX_MEM_ReadData2  when ID_EX_Forward2 = "011" else
+                   MEM_WB_ReadData2  when ID_EX_Forward2 = "100" else
+                   ID_EX_ALU_Source_Value;
 
   --  STD_PUSH forwarding unit
-  RightReadData2 <= RightWriteBack when ReadData2_sel = "01"
-else
-  EX_MEM_ALU_RESULT when ReadData2_sel = "10"
-else
-  ID_EX_ReadData2;
+  RightReadData2 <= RightWriteBack    when ReadData2_sel = "01" else
+                    EX_MEM_ALU_RESULT when ReadData2_sel = "10" else
+                    ID_EX_ReadData2;
 
-  alu_inst: entity work.ALU port map (
-    clk          => clk,
-    A            => ID_EX_ALU_Op1,
-    B            => ID_EX_ALU_Op2,
-    Modify_flags => ID_EX_Modify_flags,
-    ALU_Sel      => ID_EX_alu_sel,
-    Result       => ID_EX_alu_result,
-    Flags        => ID_EX_alu_flags
-  );
+  alu_inst: entity work.ALU
+    port map (
+      clk          => clk,
+      A            => ID_EX_ALU_Op1,
+      B            => ID_EX_ALU_Op2,
+      Modify_flags => ID_EX_Modify_flags,
+      ALU_Sel      => ID_EX_alu_sel,
+      Result       => ID_EX_alu_result,
+      Flags        => ID_EX_alu_flags
+    );
 
-  ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when ID_EX_BranchType = "00"
-else
-  ID_EX_alu_flags(1) when ID_EX_BranchType = "01"
-else
-  ID_EX_alu_flags(2) when ID_EX_BranchType = "10"
-else
-  '1';
+  ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when ID_EX_BranchType = "00" else
+                       ID_EX_alu_flags(1) when ID_EX_BranchType = "01" else
+                       ID_EX_alu_flags(2) when ID_EX_BranchType = "10" else
+                       '1';
   ID_EX_Branch_Taken <= ID_EX_Jump and ID_EX_Branch_Flag;
-  ex_mem_reg_inst: entity work.EX_MEM_REG port map (
-    clk              => clk,
-    EX_MEM_Write     => EX_MEM_Write,
-    EX_MEM_Flush     => EX_MEM_Flush,
+  ex_mem_reg_inst: entity work.EX_MEM_REG
+    port map (
+      clk              => clk,
+      EX_MEM_Write     => EX_MEM_Write,
+      EX_MEM_Flush     => EX_MEM_Flush,
 
-    PCchosen_in      => ID_EX_PCUpdated,
-    OLD_SP_in        => ID_EX_SP,
-    IN_in            => ID_EX_IN,
-    ALU_RESULT_in    => ID_EX_alu_result,
-    ReadData2_in     => RightReadData2,
-    ReadAddress1_in  => ID_EX_Rs,
-    writeAddress_in  => ID_EX_write_address,
-    INTindex_in      => ID_EX_INTindex,
-    IsRetINT_in      => ID_EX_IsRetINT,
-    ChooseZero_in    => ID_EX_ChooseZero,
-    CallOrINT_in     => ID_EX_CallOrINT,
-    AddressType_in   => ID_EX_AddressType,
-    MemoryRead_in    => ID_EX_MemoryRead,
-    MemoryWrite_in   => ID_EX_MemoryWrite,
-    SPDir_in         => ID_EX_SPDir,
-    SPWrite_in       => ID_EX_SPWrite,
-    IsINT_in         => ID_EX_IsINT,
-    IsRet_in         => ID_EX_IsRet,
-    MemToReg_in      => ID_EX_MemToReg,
-    RegWrite_in      => ID_EX_RegWrite,
-    WriteOutput_in   => ID_EX_WriteOutput,
+      PCchosen_in      => ID_EX_PCUpdated,
+      OLD_SP_in        => ID_EX_SP,
+      IN_in            => ID_EX_IN,
+      ALU_RESULT_in    => ID_EX_alu_result,
+      ReadData2_in     => RightReadData2,
+      ReadAddress1_in  => ID_EX_Rs,
+      writeAddress_in  => ID_EX_write_address,
+      INTindex_in      => ID_EX_INTindex,
+      IsRetINT_in      => ID_EX_IsRetINT,
+      ChooseZero_in    => ID_EX_ChooseZero,
+      CallOrINT_in     => ID_EX_CallOrINT,
+      AddressType_in   => ID_EX_AddressType,
+      MemoryRead_in    => ID_EX_MemoryRead,
+      MemoryWrite_in   => ID_EX_MemoryWrite,
+      SPDir_in         => ID_EX_SPDir,
+      SPWrite_in       => ID_EX_SPWrite,
+      IsINT_in         => ID_EX_IsINT,
+      IsRet_in         => ID_EX_IsRet,
+      MemToReg_in      => ID_EX_MemToReg,
+      RegWrite_in      => ID_EX_RegWrite,
+      WriteOutput_in   => ID_EX_WriteOutput,
 
-    IsSwap_in        => ID_EX_IsSwap,
-    PCchosen_out     => EX_MEM_PCchosen,
-    OLD_SP_out       => EX_MEM_OLD_SP,
-    IN_out           => EX_MEM_IN,
-    ALU_RESULT_out   => EX_MEM_ALU_RESULT,
-    ReadData2_out    => EX_MEM_ReadData2,
-    ReadAddress1_out => EX_MEM_Rs,
-    writeAddress_out => EX_MEM_writeAddress,
-    INTindex_out     => EX_MEM_INTindex,
-    IsRetINT_out     => EX_MEM_IsRetINT,
-    ChooseZero_out   => EX_MEM_ChooseZero,
-    CallOrINT_out    => EX_MEM_CallOrINT,
-    AddressType_out  => EX_MEM_AddressType,
-    MemoryRead_out   => EX_MEM_MemoryRead,
-    MemoryWrite_out  => EX_MEM_MemoryWrite,
-    SPDir_out        => EX_MEM_SPDir,
-    SPWrite_out      => EX_MEM_SPWrite,
-    IsINT_out        => EX_MEM_IsINT,
-    IsRet_out        => EX_MEM_IsRet,
-    MemToReg_out     => EX_MEM_MemToReg,
-    RegWrite_out     => EX_MEM_RegWrite,
-    WriteOutput_out  => EX_MEM_WriteOutput,
-    IsSwap_out       => EX_MEM_IsSwap
-  );
+      IsSwap_in        => ID_EX_IsSwap,
+      PCchosen_out     => EX_MEM_PCchosen,
+      OLD_SP_out       => EX_MEM_OLD_SP,
+      IN_out           => EX_MEM_IN,
+      ALU_RESULT_out   => EX_MEM_ALU_RESULT,
+      ReadData2_out    => EX_MEM_ReadData2,
+      ReadAddress1_out => EX_MEM_Rs,
+      writeAddress_out => EX_MEM_writeAddress,
+      INTindex_out     => EX_MEM_INTindex,
+      IsRetINT_out     => EX_MEM_IsRetINT,
+      ChooseZero_out   => EX_MEM_ChooseZero,
+      CallOrINT_out    => EX_MEM_CallOrINT,
+      AddressType_out  => EX_MEM_AddressType,
+      MemoryRead_out   => EX_MEM_MemoryRead,
+      MemoryWrite_out  => EX_MEM_MemoryWrite,
+      SPDir_out        => EX_MEM_SPDir,
+      SPWrite_out      => EX_MEM_SPWrite,
+      IsINT_out        => EX_MEM_IsINT,
+      IsRet_out        => EX_MEM_IsRet,
+      MemToReg_out     => EX_MEM_MemToReg,
+      RegWrite_out     => EX_MEM_RegWrite,
+      WriteOutput_out  => EX_MEM_WriteOutput,
+      IsSwap_out       => EX_MEM_IsSwap
+    );
 
   -- ============================== Memory Stage =============================
-  mem_wb_reg_inst: entity work.MEM_WB_REG port map (
-    clk                 => clk,
-    MEM_WB_Write        => MEM_WB_Write,
-    ALU_RESULT_in       => EX_MEM_ALU_RESULT,
-    IN_in               => EX_MEM_IN,
-    MemoryRead_data_in  => memory_data,
-    ReadData2_in        => EX_MEM_ReadData2,
-    ReadAddress1_in     => EX_MEM_Rs,
-    writeAddress_in     => EX_MEM_writeAddress,
-    SPWrite_in          => EX_MEM_SPWrite,
-    MemToReg_in         => EX_MEM_MemToReg,
-    RegWrite_in         => EX_MEM_RegWrite,
-    WriteOutput_in      => EX_MEM_WriteOutput,
-    IsSwap_in           => EX_MEM_IsSwap,
+  mem_wb_reg_inst: entity work.MEM_WB_REG
+    port map (
+      clk                 => clk,
+      MEM_WB_Write        => MEM_WB_Write,
+      ALU_RESULT_in       => EX_MEM_ALU_RESULT,
+      IN_in               => EX_MEM_IN,
+      MemoryRead_data_in  => memory_data,
+      ReadData2_in        => EX_MEM_ReadData2,
+      ReadAddress1_in     => EX_MEM_Rs,
+      writeAddress_in     => EX_MEM_writeAddress,
+      SPWrite_in          => EX_MEM_SPWrite,
+      MemToReg_in         => EX_MEM_MemToReg,
+      RegWrite_in         => EX_MEM_RegWrite,
+      WriteOutput_in      => EX_MEM_WriteOutput,
+      IsSwap_in           => EX_MEM_IsSwap,
 
-    ALU_RESULT_out      => MEM_WB_ALU_RESULT,
-    IN_out              => MEM_WB_IN,
-    MemoryRead_data_out => MEM_WB_MemoryRead_data,
-    ReadData2_out       => MEM_WB_ReadData2,
-    ReadAddress1_out    => MEM_WB_Rs,
-    writeAddress_out    => MEM_WB_writeAddress,
-    SPWrite_out         => MEM_WB_SPWrite,
-    MemToReg_out        => MEM_WB_MemToReg,
-    RegWrite_out        => MEM_WB_RegWrite,
-    WriteOutput_out     => MEM_WB_WriteOutput,
-    IsSwap_out          => MEM_WB_IsSwap
-  );
+      ALU_RESULT_out      => MEM_WB_ALU_RESULT,
+      IN_out              => MEM_WB_IN,
+      MemoryRead_data_out => MEM_WB_MemoryRead_data,
+      ReadData2_out       => MEM_WB_ReadData2,
+      ReadAddress1_out    => MEM_WB_Rs,
+      writeAddress_out    => MEM_WB_writeAddress,
+      SPWrite_out         => MEM_WB_SPWrite,
+      MemToReg_out        => MEM_WB_MemToReg,
+      RegWrite_out        => MEM_WB_RegWrite,
+      WriteOutput_out     => MEM_WB_WriteOutput,
+      IsSwap_out          => MEM_WB_IsSwap
+    );
   -- ============================== Writeback Stage ==========================
-  outregister_inst: entity work.OutRegister port map (
-    clock        => clk,
-    write_enable => MEM_WB_WriteOutput,
-    write_data   => MEM_WB_ReadData2,
-    out_value    => out_port
-  );
+  outregister_inst: entity work.OutRegister
+    port map (
+      clock        => clk,
+      write_enable => MEM_WB_WriteOutput,
+      write_data   => MEM_WB_ReadData2,
+      out_value    => out_port
+    );
 
-  RightWriteBack <= MEM_WB_MemoryRead_data when MEM_WB_MemToReg = "10"
-else
-  MEM_WB_ALU_RESULT;
+  RightWriteBack <= MEM_WB_MemoryRead_data when MEM_WB_MemToReg = "10" else
+                    MEM_WB_ALU_RESULT;
 end architecture;

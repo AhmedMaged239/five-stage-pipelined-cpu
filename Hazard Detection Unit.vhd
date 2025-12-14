@@ -27,7 +27,8 @@ entity hazarddetection is
     ID_EX_Write         : out std_logic;
     EX_MEM_Write        : out std_logic;
     MEM_WB_Write        : out std_logic;
-    memory_read_hazard  : out std_logic
+    memory_read_hazard  : out std_logic;
+    memory_use_hazard   : out std_logic
   );
 end entity;
 
@@ -57,7 +58,7 @@ begin
     EX_MEM_Write <= '1';
     MEM_WB_Write <= '1';
     memory_read_hazard <= '0';
-
+    memory_use_hazard <= '0';
     ----------------------------------------------------------
     -- 2. PRIORITY LOGIC (Sequential "Last Assignment Wins")
     ----------------------------------------------------------
@@ -66,7 +67,7 @@ begin
     if (EX_MEM_memory_read = '1' or EX_MEM_memory_write = '1') then
       PC_Write <= '0';
       IF_ID_Write <= '0';
-      memory_read_hazard <= '1';
+      memory_use_hazard <= '1';
     end if;
 
     -- B. HLT STALL

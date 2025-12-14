@@ -1,5 +1,0 @@
-LDM R0, 0
-LDM R1, 8
-LDD R1, 1(R1)
-INC R7
-INC R6
