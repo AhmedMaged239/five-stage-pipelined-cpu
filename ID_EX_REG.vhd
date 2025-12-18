@@ -131,6 +131,7 @@ begin
         reg_BranchType <= "00";
         reg_INTindex <= "00";
         reg_MemToReg <= "00";
+        reg_FuncCode <= "11011";
       elsif (ID_EX_Write = '1') then
 
         reg_PCUpdated <= PCchosen_in;

@@ -3,7 +3,11 @@ library ieee;
 
 entity debug_instruction is
   port (
-    memory_data : in std_logic_vector(31 downto 0)
+    fetch_opcode      : in std_logic_vector(4 downto 0);
+    decode_opcode     : in std_logic_vector(4 downto 0);
+    execute_opcode    : in std_logic_vector(4 downto 0);
+    memory_opcode     : in std_logic_vector(4 downto 0);
+    write_back_opcode : in std_logic_vector(4 downto 0)
   );
 end entity;
 
@@ -68,84 +72,51 @@ architecture arch of debug_instruction is
       NOP_INST
     );
 
-  type register_type is (
-      R0,
-      R1,
-      R2,
-      R3,
-      R4,
-      R5,
-      R6,
-      R7
-    );
+  function opcode_to_instruction(opcode : std_logic_vector(4 downto 0))
+    return instruction_type is
+  begin
+    case opcode is
+      when ADD_OP => return ADD_INST;
+      when SUB_OP => return SUB_INST;
+      when AND_OP => return AND_INST;
+      when SWAP_OP => return SWAP_INST;
+      when NOT_OP => return NOT_INST;
+      when MOV_OP => return MOV_INST;
+      when INC_OP => return INC_INST;
+      when IADD_OP => return IADD_INST;
+      when LDD_OP => return LDD_INST;
+      when STD_OP => return STD_INST;
+      when LDM_OP => return LDM_INST;
+      when PUSH_OP => return PUSH_INST;
+      when POP_OP => return POP_INST;
+      when OUT_OP => return OUT_INST;
+      when IN_OP => return IN_INST;
+      when JZ_OP => return JZ_INST;
+      when JN_OP => return JN_INST;
+      when JC_OP => return JC_INST;
+      when JMP_OP => return JMP_INST;
+      when CALL_OP => return CALL_INST;
+      when RTI_OP => return RTI_INST;
+      when INT_M1_OP => return INT_M1_INST;
+      when INT_M2_OP => return INT_M2_INST;
+      when INT_M3_OP => return INT_M3_INST;
+      when HLT_OP => return HLT_INST;
+      when SETC_OP => return SETC_INST;
+      when RET_OP => return RET_INST;
+      when NOP_OP => return NOP_INST;
+      when others => return NOP_INST;
+    end case;
+  end function;
 
-  signal instruction : instruction_type := NOP_INST;
-  signal reg_1       : register_type    := R0;
-  signal reg_2       : register_type    := R0;
-  signal reg_3       : register_type    := R0;
+  signal fetch      : instruction_type := NOP_INST;
+  signal decode     : instruction_type := NOP_INST;
+  signal execute    : instruction_type := NOP_INST;
+  signal memory     : instruction_type := NOP_INST;
+  signal write_back : instruction_type := NOP_INST;
 begin
-
-  with memory_data(31 downto 27) select
-    instruction <= ADD_INST    when ADD_OP,
-                   SUB_INST    when SUB_OP,
-                   AND_INST    when AND_OP,
-                   SWAP_INST   when SWAP_OP,
-                   NOT_INST    when NOT_OP,
-                   MOV_INST    when MOV_OP,
-                   INC_INST    when INC_OP,
-                   IADD_INST   when IADD_OP,
-                   LDD_INST    when LDD_OP,
-                   STD_INST    when STD_OP,
-                   LDM_INST    when LDM_OP,
-                   PUSH_INST   when PUSH_OP,
-                   POP_INST    when POP_OP,
-                   OUT_INST    when OUT_OP,
-                   IN_INST     when IN_OP,
-                   JZ_INST     when JZ_OP,
-                   JN_INST     when JN_OP,
-                   JC_INST     when JC_OP,
-                   JMP_INST    when JMP_OP,
-                   CALL_INST   when CALL_OP,
-                   RTI_INST    when RTI_OP,
-                   INT_M1_INST when INT_M1_OP,
-                   INT_M2_INST when INT_M2_OP,
-                   INT_M3_INST when INT_M3_OP,
-                   HLT_INST    when HLT_OP,
-                   SETC_INST   when SETC_OP,
-                   RET_INST    when RET_OP,
-                   NOP_INST    when NOP_OP,
-                   NOP_INST    when others;
-
-  with memory_data(26 downto 24) select
-    reg_1 <= R0 when "000",
-             R1 when "001",
-             R2 when "010",
-             R3 when "011",
-             R4 when "100",
-             R5 when "101",
-             R6 when "110",
-             R7 when "111",
-             R0 when others;
-
-  with memory_data(23 downto 21) select
-    reg_2 <= R0 when "000",
-             R1 when "001",
-             R2 when "010",
-             R3 when "011",
-             R4 when "100",
-             R5 when "101",
-             R6 when "110",
-             R7 when "111",
-             R0 when others;
-
-  with memory_data(20 downto 18) select
-    reg_3 <= R0 when "000",
-             R1 when "001",
-             R2 when "010",
-             R3 when "011",
-             R4 when "100",
-             R5 when "101",
-             R6 when "110",
-             R7 when "111",
-             R0 when others;
+  fetch      <= opcode_to_instruction(fetch_opcode);
+  decode     <= opcode_to_instruction(decode_opcode);
+  execute    <= opcode_to_instruction(execute_opcode);
+  memory     <= opcode_to_instruction(memory_opcode);
+  write_back <= opcode_to_instruction(write_back_opcode);
 end architecture;

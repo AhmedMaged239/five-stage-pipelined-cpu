@@ -5,31 +5,42 @@ delete wave *
 
 -- Config
 set include_ifid_signals 0
-set include_idex_signals 0
-set include_exmem_signals 0
-set include_memwb_signals 1
-set include_control_signals 0
+set include_idex_signals 1
+set include_exmem_signals 1
+set include_memwb_signals 0 
+set include_control_signals 1
 set include_flush_signals 0
 
 -- Waves
 add wave -divider "General Signals"
 add wave sim:/cpu/clk 
+add wave sim:/cpu/reset 
 add wave -radix hex sim:/cpu/in_port 
 add wave -radix hex sim:/cpu/out_port 
+add wave -divider "Stage Outputs"
+add wave  sim:/cpu/debug_instruction_inst/fetch
+add wave  sim:/cpu/debug_instruction_inst/decode
+add wave  sim:/cpu/debug_instruction_inst/execute
+add wave  sim:/cpu/debug_instruction_inst/memory
+add wave  sim:/cpu/debug_instruction_inst/write_back
 add wave -divider "Important Signals"
+add wave   sim:/cpu/PC_Write
 add wave -radix hex  sim:/cpu/pc_out
-add wave  sim:/cpu/debug_instruction_inst/instruction
-add wave  sim:/cpu/debug_instruction_inst/reg_1
-add wave  sim:/cpu/debug_instruction_inst/reg_2
-add wave  sim:/cpu/debug_instruction_inst/reg_3
+add wave -radix hex  sim:/cpu/take_branch_address
+add wave -radix hex  sim:/cpu/EX_MEM_SpAddress
+add wave -radix hex  sim:/cpu/sp_value
+
 add wave -divider "Registers"
 add wave -radix hex sim:/cpu/registerfile_inst/registers 
 add wave -divider "Memory Signals"
 add wave /cpu/memory_data
+add wave /cpu/memory_address
 add wave -divider "ALU Signals"
-add wave /cpu/ID_EX_ReadData1
-add wave /cpu/ID_EX_ReadData2
-add wave /cpu/ID_EX_alu_result
+add wave -position insertpoint sim:/cpu/forwardingunit_inst/Forward1
+add wave -position insertpoint sim:/cpu/forwardingunit_inst/Forward2
+add wave -radix hex /cpu/ID_EX_Alu_Op1
+add wave -radix hex /cpu/ID_EX_Alu_Op2
+add wave -radix hex /cpu/ID_EX_alu_result
 add wave /cpu/ID_EX_alu_flags
 add wave /cpu/ID_EX_alu_sel
 
@@ -114,6 +125,7 @@ if {$include_idex_signals} {
     add wave /cpu/ID_EX_RegWrite
     add wave /cpu/ID_EX_WriteOutput
     add wave /cpu/ID_EX_IsSwap
+    add wave /cpu/ID_EX_Branch_Taken 
 }
 
 # EX/MEM Stage Signals
@@ -174,12 +186,14 @@ if {$include_flush_signals} {
     add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_ex_stage
 }
 
+-- Force values
+force -freeze sim:/cpu/in_port 32'h00000001 0
+force -freeze sim:/cpu/reset 0 0
+force -freeze sim:/cpu/clk 0 0, 1 {50 ps} -r 100
+run
+
 -- Memory Loading
 -- change the path to the appropriate path on your computer
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/out.mem /cpu/id_memory_inst/mem
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/reg.mem /cpu/registerfile_inst/registers
 
--- Force values
-force -freeze sim:/cpu/in_port 00000001 0
-force -freeze sim:/cpu/clk 0 0, 1 {50 ps} -r 100
-run

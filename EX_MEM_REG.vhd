@@ -33,6 +33,8 @@ entity EX_MEM_REG is
     WriteOutput_in   : in  std_logic;
     IsSwap_in        : in  std_logic;
 
+    debug_opcode_in  : in  std_logic_vector(4 downto 0);
+
     PCchosen_out     : out std_logic_vector(31 downto 0);
     OLD_SP_out       : out std_logic_vector(31 downto 0);
     IN_out           : out std_logic_vector(31 downto 0);
@@ -56,7 +58,8 @@ entity EX_MEM_REG is
     MemToReg_out     : out std_logic_vector(1 downto 0);
     RegWrite_out     : out std_logic;
     WriteOutput_out  : out std_logic;
-    IsSwap_out       : out std_logic
+    IsSwap_out       : out std_logic;
+    debug_opcode_out : out std_logic_vector(4 downto 0)
   );
 end entity;
 
@@ -69,6 +72,7 @@ architecture EXMEMReg of EX_MEM_REG is
   signal reg_IsRetINT, reg_ChooseZero, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, reg_SPWrite, reg_IsINT, reg_IsRet, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic := '0';
 
   signal reg_AddressType, reg_MemToReg : std_logic_vector(1 downto 0) := "00";
+  signal reg_debug_opcode              : std_logic_vector(4 downto 0) := "11011";
 
 begin
   process (clk)
@@ -96,6 +100,7 @@ begin
         -- 2-bit signals
         reg_AddressType <= "00";
         reg_MemToReg <= "00";
+        reg_debug_opcode <= "11011";
       elsif (EX_MEM_Write = '1') then
         reg_PCchosen <= PCchosen_in;
         reg_OLD_SP <= OLD_SP_in;
@@ -122,6 +127,7 @@ begin
 
         reg_AddressType <= AddressType_in;
         reg_MemToReg <= MemToReg_in;
+        reg_debug_opcode <= debug_opcode_in;
       end if;
     end if;
   end process;
@@ -136,19 +142,20 @@ begin
   ReadAddress1_out <= reg_ReadAddress1;
   writeAddress_out <= reg_writeAddress;
 
-  IsRetINT_out    <= reg_IsRetINT;
-  ChooseZero_out  <= reg_ChooseZero;
-  CallOrINT_out   <= reg_CallOrINT;
-  AddressType_out <= reg_AddressType;
-  MemoryRead_out  <= reg_MemoryRead;
-  MemoryWrite_out <= reg_MemoryWrite;
-  SPDir_out       <= reg_SPDir;
-  SPWrite_out     <= reg_SPWrite;
-  IsINT_out       <= reg_IsINT;
-  IsRet_out       <= reg_IsRet;
-  MemToReg_out    <= reg_MemToReg;
-  RegWrite_out    <= reg_RegWrite;
-  WriteOutput_out <= reg_WriteOutput;
-  IsSwap_out      <= reg_IsSwap;
+  IsRetINT_out     <= reg_IsRetINT;
+  ChooseZero_out   <= reg_ChooseZero;
+  CallOrINT_out    <= reg_CallOrINT;
+  AddressType_out  <= reg_AddressType;
+  MemoryRead_out   <= reg_MemoryRead;
+  MemoryWrite_out  <= reg_MemoryWrite;
+  SPDir_out        <= reg_SPDir;
+  SPWrite_out      <= reg_SPWrite;
+  IsINT_out        <= reg_IsINT;
+  IsRet_out        <= reg_IsRet;
+  MemToReg_out     <= reg_MemToReg;
+  RegWrite_out     <= reg_RegWrite;
+  WriteOutput_out  <= reg_WriteOutput;
+  IsSwap_out       <= reg_IsSwap;
+  debug_opcode_out <= reg_debug_opcode;
 
 end architecture;

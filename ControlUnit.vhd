@@ -98,8 +98,8 @@ begin
   ChooseZero <= '1' when OpCode = RTI_OP else
                 '0';
 
-  CallOrINT <= '0' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP or OpCode = CALL_OP else
-               '1';
+  CallOrINT <= '1' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP or OpCode = CALL_OP else
+               '0';
 
   AddressType <= "11" when OpCode = "11111"
     -- the control unit AddressType is never 11 (the intThing overrides it to 11 in case of int)

@@ -20,6 +20,8 @@ entity MEM_WB_REG is
     WriteOutput_in      : in  std_logic;
     IsSwap_in           : in  std_logic;
 
+    debug_opcode_in     : in  std_logic_vector(4 downto 0);
+
     ALU_RESULT_out      : out std_logic_vector(31 downto 0);
     IN_out              : out std_logic_vector(31 downto 0);
     MemoryRead_data_out : out std_logic_vector(31 downto 0);
@@ -31,7 +33,8 @@ entity MEM_WB_REG is
     MemToReg_out        : out std_logic_vector(1 downto 0);
     RegWrite_out        : out std_logic;
     WriteOutput_out     : out std_logic;
-    IsSwap_out          : out std_logic
+    IsSwap_out          : out std_logic;
+    debug_opcode_out    : out std_logic_vector(4 downto 0)
   );
 end entity;
 
@@ -42,6 +45,7 @@ architecture MEMWBReg of MEM_WB_REG is
 
   signal reg_SPWrite, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic                    := '0';
   signal reg_MemToReg                                           : std_logic_vector(1 downto 0) := "00";
+  signal reg_debug_opcode                                       : std_logic_vector(4 downto 0) := "11011";
 
 begin
   process (clk)
@@ -60,6 +64,7 @@ begin
         reg_RegWrite <= RegWrite_in;
         reg_WriteOutput <= WriteOutput_in;
         reg_IsSwap <= IsSwap_in;
+        reg_debug_opcode <= debug_opcode_in;
       end if;
     end if;
   end process;
@@ -71,10 +76,11 @@ begin
   ReadAddress1_out    <= reg_ReadAddress1;
   writeAddress_out    <= reg_writeAddress;
 
-  SPWrite_out     <= reg_SPWrite;
-  MemToReg_out    <= reg_MemToReg;
-  RegWrite_out    <= reg_RegWrite;
-  WriteOutput_out <= reg_WriteOutput;
-  IsSwap_out      <= reg_IsSwap;
+  SPWrite_out      <= reg_SPWrite;
+  MemToReg_out     <= reg_MemToReg;
+  RegWrite_out     <= reg_RegWrite;
+  WriteOutput_out  <= reg_WriteOutput;
+  IsSwap_out       <= reg_IsSwap;
+  debug_opcode_out <= reg_debug_opcode;
 
 end architecture;

@@ -38,12 +38,13 @@ architecture arch of cpu is
   signal IsINT          : std_logic;
   signal IsRet          : std_logic;
   -- Fetch stage signals
-  signal pc_inc, pc_out      : std_logic_vector(31 downto 0);
-  signal take_branch_address : std_logic_vector(31 downto 0);
-  signal memory_data         : std_logic_vector(31 downto 0);
-  signal memory_address      : std_logic_vector(17 downto 0);
-  signal sp_value            : std_logic_vector(31 downto 0);
-
+  signal pc_inc, pc_out, pc_in : std_logic_vector(31 downto 0);
+  signal take_branch_address   : std_logic_vector(31 downto 0);
+  signal memory_data           : std_logic_vector(31 downto 0);
+  signal memory_address        : std_logic_vector(17 downto 0);
+  signal memory_write_data     : std_logic_vector(31 downto 0);
+  signal sp_value              : std_logic_vector(31 downto 0);
+  signal pc_chosen             : std_logic_vector(31 downto 0);
   -- Decode Stage signals
   signal IF_ID_Rs, IF_ID_Rt, IF_ID_Rd           : std_logic_vector(2 downto 0);
   signal IF_ID_ReadData1_in, IF_ID_ReadData2_in : std_logic_vector(31 downto 0);
@@ -117,20 +118,21 @@ architecture arch of cpu is
   signal EX_MEM_writeAddress : std_logic_vector(2 downto 0);
   signal EX_MEM_INTindex     : std_logic_vector(1 downto 0);
 
-  signal EX_MEM_IsRetINT    : std_logic;
-  signal EX_MEM_ChooseZero  : std_logic;
-  signal EX_MEM_CallOrINT   : std_logic;
-  signal EX_MEM_AddressType : std_logic_vector(1 downto 0);
-  signal EX_MEM_MemoryRead  : std_logic;
-  signal EX_MEM_MemoryWrite : std_logic;
-  signal EX_MEM_SPDir       : std_logic;
-  signal EX_MEM_SPWrite     : std_logic;
-  signal EX_MEM_IsINT       : std_logic;
-  signal EX_MEM_IsRet       : std_logic;
-  signal EX_MEM_MemToReg    : std_logic_vector(1 downto 0);
-  signal EX_MEM_RegWrite    : std_logic;
-  signal EX_MEM_WriteOutput : std_logic;
-  signal EX_MEM_IsSwap      : std_logic;
+  signal EX_MEM_IsRetINT     : std_logic;
+  signal EX_MEM_ChooseZero   : std_logic;
+  signal EX_MEM_CallOrINT    : std_logic;
+  signal EX_MEM_AddressType  : std_logic_vector(1 downto 0);
+  signal EX_MEM_MemoryRead   : std_logic;
+  signal EX_MEM_MemoryWrite  : std_logic;
+  signal EX_MEM_SPDir        : std_logic;
+  signal EX_MEM_SPWrite      : std_logic;
+  signal EX_MEM_IsINT        : std_logic;
+  signal EX_MEM_IsRet        : std_logic;
+  signal EX_MEM_MemToReg     : std_logic_vector(1 downto 0);
+  signal EX_MEM_RegWrite     : std_logic;
+  signal EX_MEM_WriteOutput  : std_logic;
+  signal EX_MEM_IsSwap       : std_logic;
+  signal EX_MEM_debug_opcode : std_logic_vector(4 downto 0);
   -- Writeback Stagle signals
   signal RightWriteBack : std_logic_vector(31 downto 0);
 
@@ -142,11 +144,12 @@ architecture arch of cpu is
   signal MEM_WB_Rs           : std_logic_vector(2 downto 0);
   signal MEM_WB_writeAddress : std_logic_vector(2 downto 0);
 
-  signal MEM_WB_SPWrite     : std_logic;
-  signal MEM_WB_MemToReg    : std_logic_vector(1 downto 0);
-  signal MEM_WB_RegWrite    : std_logic;
-  signal MEM_WB_WriteOutput : std_logic;
-  signal MEM_WB_IsSwap      : std_logic;
+  signal MEM_WB_SPWrite      : std_logic;
+  signal MEM_WB_MemToReg     : std_logic_vector(1 downto 0);
+  signal MEM_WB_RegWrite     : std_logic;
+  signal MEM_WB_WriteOutput  : std_logic;
+  signal MEM_WB_IsSwap       : std_logic;
+  signal MEM_WB_debug_opcode : std_logic_vector(4 downto 0);
   -- Flush Stage signals
   signal IF_Flush                : std_logic;
   signal ID_EX_Flush             : std_logic;
@@ -196,9 +199,12 @@ begin
 
   debug_instruction_inst: entity work.debug_instruction
     port map (
-      memory_data => memory_data
+      fetch_opcode      => memory_data(31 downto 27),
+      decode_opcode     => IF_ID_Instruction(31 downto 27),
+      execute_opcode    => ID_EX_FuncCode,
+      memory_opcode     => EX_MEM_debug_opcode,
+      write_back_opcode => MEM_WB_debug_opcode
     );
-
   forwardingunit_inst: entity work.ForwardingUnit
     port map (
       ID_EX_Rs            => ID_EX_Rs,
@@ -256,7 +262,7 @@ begin
   -- ============================== Fetch Stage ==============================
   pc_inc              <= std_logic_vector(unsigned(pc_out) + 1);
   take_branch_address <= ID_EX_Immediate when ID_EX_Branch_Taken = '1' else pc_inc;
-
+  pc_in               <= memory_data when EX_MEM_IsRetINT = '1' else take_branch_address;
   pc_inst: entity work.PC
     generic map (
       WIDTH => 32
@@ -266,7 +272,7 @@ begin
       reset           => reset,
       write_enable    => PC_Write,
       initial_address => memory_data(17 downto 0),
-      write_data      => take_branch_address,
+      write_data      => pc_in,
       pc_value        => pc_out
     );
 
@@ -284,6 +290,8 @@ begin
                     EX_MEM_ALU_RESULT(17 downto 0) when EX_MEM_AddressType = "10" else
                     pc_out(17 downto 0);
 
+  memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else MEM_WB_ReadData2;
+
   id_memory_inst: entity work.ID_Memory
     generic map (
       ADDR_WIDTH => 18,
@@ -294,15 +302,15 @@ begin
       reset        => reset,
       address_word => memory_address,
       write_enable => EX_MEM_MemoryWrite,
-      write_data   => EX_MEM_ReadData2,
+      write_data   => memory_write_data,
       read_data    => memory_data
     );
-
+  pc_chosen <= std_logic_vector(unsigned(pc_inc) + 1);
   if_id_reg_inst: entity work.IF_ID_REG
     port map (
       clk             => clk,
       -- update this for int so that it chooses between pc_inc and pc_out
-      PCchosen_in     => pc_inc,
+      PCchosen_in     => pc_chosen,
       -- this isn't needed anymore
       SP_in           => (others => '0'),
       Instruction_in  => memory_data,
@@ -481,8 +489,8 @@ begin
       MemToReg_in      => ID_EX_MemToReg,
       RegWrite_in      => ID_EX_RegWrite,
       WriteOutput_in   => ID_EX_WriteOutput,
-
       IsSwap_in        => ID_EX_IsSwap,
+      debug_opcode_in  => ID_EX_FuncCode,
       PCchosen_out     => EX_MEM_PCchosen,
       OLD_SP_out       => EX_MEM_OLD_SP,
       IN_out           => EX_MEM_IN,
@@ -504,7 +512,8 @@ begin
       MemToReg_out     => EX_MEM_MemToReg,
       RegWrite_out     => EX_MEM_RegWrite,
       WriteOutput_out  => EX_MEM_WriteOutput,
-      IsSwap_out       => EX_MEM_IsSwap
+      IsSwap_out       => EX_MEM_IsSwap,
+      debug_opcode_out => EX_MEM_debug_opcode
     );
 
   -- ============================== Memory Stage =============================
@@ -524,6 +533,7 @@ begin
       RegWrite_in         => EX_MEM_RegWrite,
       WriteOutput_in      => EX_MEM_WriteOutput,
       IsSwap_in           => EX_MEM_IsSwap,
+      debug_opcode_in     => EX_MEM_debug_opcode,
 
       ALU_RESULT_out      => MEM_WB_ALU_RESULT,
       IN_out              => MEM_WB_IN,
@@ -535,7 +545,8 @@ begin
       MemToReg_out        => MEM_WB_MemToReg,
       RegWrite_out        => MEM_WB_RegWrite,
       WriteOutput_out     => MEM_WB_WriteOutput,
-      IsSwap_out          => MEM_WB_IsSwap
+      IsSwap_out          => MEM_WB_IsSwap,
+      debug_opcode_out    => MEM_WB_debug_opcode
     );
   -- ============================== Writeback Stage ==========================
   outregister_inst: entity work.OutRegister
