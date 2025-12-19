@@ -4,10 +4,11 @@ library ieee;
 
 entity cpu is
   port (
-    clk      : in  std_logic;
-    reset    : in  std_logic;
-    in_port  : in  std_logic_vector(31 downto 0);
-    out_port : out std_logic_vector(31 downto 0)
+    clk        : in  std_logic;
+    reset      : in  std_logic;
+    int_signal : in  std_logic;
+    in_port    : in  std_logic_vector(31 downto 0);
+    out_port   : out std_logic_vector(31 downto 0)
   );
 end entity;
 
@@ -15,7 +16,7 @@ architecture arch of cpu is
   -- ============================== Signals ==============================
   -- Control unit signals
   signal IsRetINT       : std_logic;
-  signal ChooseZero     : std_logic;
+  signal IsRTI          : std_logic;
   signal CallOrINT      : std_logic;
   signal AddressType    : std_logic_vector(1 downto 0);
   signal MemoryRead     : std_logic;
@@ -38,13 +39,15 @@ architecture arch of cpu is
   signal IsINT          : std_logic;
   signal IsRet          : std_logic;
   -- Fetch stage signals
-  signal pc_inc, pc_out, pc_in : std_logic_vector(31 downto 0);
-  signal take_branch_address   : std_logic_vector(31 downto 0);
-  signal memory_data           : std_logic_vector(31 downto 0);
-  signal memory_address        : std_logic_vector(17 downto 0);
-  signal memory_write_data     : std_logic_vector(31 downto 0);
-  signal sp_value              : std_logic_vector(31 downto 0);
-  signal pc_chosen             : std_logic_vector(31 downto 0);
+  signal pc_inc, pc_out, pc_in   : std_logic_vector(31 downto 0);
+  signal take_branch_address     : std_logic_vector(31 downto 0);
+  signal memory_data             : std_logic_vector(31 downto 0);
+  signal memory_address          : std_logic_vector(17 downto 0);
+  signal memory_write_data       : std_logic_vector(31 downto 0);
+  signal take_reset_address      : std_logic_vector(17 downto 0);
+  signal sp_value                : std_logic_vector(31 downto 0);
+  signal pc_chosen               : std_logic_vector(31 downto 0);
+  signal take_hw_int_instruction : std_logic_vector(31 downto 0);
   -- Decode Stage signals
   signal IF_ID_Rs, IF_ID_Rt, IF_ID_Rd           : std_logic_vector(2 downto 0);
   signal IF_ID_ReadData1_in, IF_ID_ReadData2_in : std_logic_vector(31 downto 0);
@@ -54,7 +57,7 @@ architecture arch of cpu is
   signal IF_ID_Instruction : std_logic_vector(31 downto 0);
   signal IF_ID_IN          : std_logic_vector(31 downto 0);
   -- Execute Stage signals
-  signal ID_EX_alu_result       : std_logic_vector(31 downto 0);
+  signal ID_EX_alu_result       : std_logic_vector(32 downto 0);
   signal ID_EX_alu_flags        : std_logic_vector(2 downto 0);
   signal ID_EX_write_address    : std_logic_vector(2 downto 0);
   signal ID_EX_ALU_Source_Value : std_logic_vector(31 downto 0);
@@ -85,7 +88,7 @@ architecture arch of cpu is
   signal ID_EX_FuncCode  : std_logic_vector(4 downto 0);
 
   signal ID_EX_IsRetINT       : std_logic;
-  signal ID_EX_ChooseZero     : std_logic;
+  signal ID_EX_IsRTI          : std_logic;
   signal ID_EX_CallOrINT      : std_logic;
   signal ID_EX_AddressType    : std_logic_vector(1 downto 0);
   signal ID_EX_MemoryRead     : std_logic;
@@ -108,31 +111,38 @@ architecture arch of cpu is
   signal ID_EX_WriteOutput    : std_logic;
   signal ID_EX_IsSwap         : std_logic;
   -- Memory Stage Signals
-  signal EX_MEM_PCchosen     : std_logic_vector(31 downto 0);
-  signal EX_MEM_OLD_SP       : std_logic_vector(31 downto 0);
-  signal EX_MEM_IN           : std_logic_vector(31 downto 0);
-  signal EX_MEM_ALU_RESULT   : std_logic_vector(31 downto 0);
-  signal EX_MEM_ReadData2    : std_logic_vector(31 downto 0);
-  signal EX_MEM_SpAddress    : std_logic_vector(31 downto 0);
-  signal EX_MEM_Rs           : std_logic_vector(2 downto 0);
-  signal EX_MEM_writeAddress : std_logic_vector(2 downto 0);
-  signal EX_MEM_INTindex     : std_logic_vector(1 downto 0);
+  signal EX_MEM_PCchosen      : std_logic_vector(31 downto 0);
+  signal EX_MEM_FinalPCchosen : std_logic_vector(31 downto 0);
+  signal EX_MEM_OLD_SP        : std_logic_vector(31 downto 0);
+  signal EX_MEM_IN            : std_logic_vector(31 downto 0);
+  signal EX_MEM_ALU_RESULT    : std_logic_vector(31 downto 0);
+  signal EX_MEM_ReadData2     : std_logic_vector(31 downto 0);
+  signal EX_MEM_SpAddress     : std_logic_vector(31 downto 0);
+  signal EX_MEM_Rs            : std_logic_vector(2 downto 0);
+  signal EX_MEM_writeAddress  : std_logic_vector(2 downto 0);
+  signal EX_MEM_INTindex      : std_logic_vector(1 downto 0);
 
-  signal EX_MEM_IsRetINT     : std_logic;
-  signal EX_MEM_ChooseZero   : std_logic;
-  signal EX_MEM_CallOrINT    : std_logic;
-  signal EX_MEM_AddressType  : std_logic_vector(1 downto 0);
-  signal EX_MEM_MemoryRead   : std_logic;
-  signal EX_MEM_MemoryWrite  : std_logic;
-  signal EX_MEM_SPDir        : std_logic;
-  signal EX_MEM_SPWrite      : std_logic;
-  signal EX_MEM_IsINT        : std_logic;
-  signal EX_MEM_IsRet        : std_logic;
-  signal EX_MEM_MemToReg     : std_logic_vector(1 downto 0);
-  signal EX_MEM_RegWrite     : std_logic;
-  signal EX_MEM_WriteOutput  : std_logic;
-  signal EX_MEM_IsSwap       : std_logic;
-  signal EX_MEM_debug_opcode : std_logic_vector(4 downto 0);
+  signal EX_MEM_IsRetINT         : std_logic;
+  signal EX_MEM_IsRTI            : std_logic;
+  signal EX_MEM_CallOrINT        : std_logic;
+  signal EX_MEM_AddressType      : std_logic_vector(1 downto 0);
+  signal EX_MEM_FinalAddressType : std_logic_vector(1 downto 0);
+  signal EX_MEM_MemoryRead       : std_logic;
+  signal EX_MEM_MemoryWrite      : std_logic;
+  signal EX_MEM_FinalMemoryWrite : std_logic;
+  signal EX_MEM_SPDir            : std_logic;
+  signal EX_MEM_SPWrite          : std_logic;
+  signal EX_MEM_IsINT            : std_logic;
+  signal EX_MEM_IsRet            : std_logic;
+  signal EX_MEM_MemToReg         : std_logic_vector(1 downto 0);
+  signal EX_MEM_RegWrite         : std_logic;
+  signal EX_MEM_WriteOutput      : std_logic;
+  signal EX_MEM_IsSwap           : std_logic;
+  signal EX_MEM_debug_opcode     : std_logic_vector(4 downto 0);
+  signal EX_MEM_flags            : std_logic_vector(2 downto 0);
+  signal EX_MEM_StageSelector    : std_logic;
+  signal EX_MEM_IsIntStall       : std_logic;
+  signal EX_MEM_TakeMemoryValue  : std_logic;
   -- Writeback Stagle signals
   signal MEM_WB_ALU_RESULT      : std_logic_vector(31 downto 0);
   signal MEM_WB_IN              : std_logic_vector(31 downto 0);
@@ -169,6 +179,10 @@ architecture arch of cpu is
   signal memory_read_hazard : std_logic;
   signal memory_use_hazard  : std_logic;
 
+  -- Constants
+  constant CALL_OP   : std_logic_vector(4 downto 0)  := "10011";
+  constant INT_M1_OP : std_logic_vector(4 downto 0)  := "10111";
+  constant HW_INT    : std_logic_vector(31 downto 0) := INT_M1_OP & (26 downto 0 => '0');
 begin
 
   -- ============================== Units  ==================================
@@ -188,7 +202,7 @@ begin
       OpCode         => IF_ID_Instruction(31 downto 27),
       reset          => '0',
       IsRetINT       => IsRetINT,
-      ChooseZero     => ChooseZero,
+      IsRTI          => IsRTI,
       CallOrINT      => CallOrINT,
       AddressType    => AddressType,
       MemoryRead     => MemoryRead,
@@ -244,13 +258,13 @@ begin
     port map (
       reset               => reset,
       opcode              => IF_ID_Instruction(31 downto 27),
-      EX_MEM_memory_write => EX_MEM_MemoryWrite,
+      EX_MEM_memory_write => EX_MEM_FinalMemoryWrite,
       EX_MEM_memory_read  => EX_MEM_MemoryRead,
       ID_EX_memory_read   => ID_EX_MemoryRead,
       ID_EX_rt            => ID_EX_rt,
       IF_ID_rs            => IF_ID_rs,
       IF_ID_rt            => IF_ID_rt,
-      int_stall           => IsINT,
+      int_stall           => EX_MEM_IsIntStall,
       swap_stall          => MEM_WB_SwapStall,
       hlt_stall           => HltFreeze,
       PC_Write            => PC_Write,
@@ -262,13 +276,13 @@ begin
       memory_use_hazard   => memory_use_hazard
     );
 
-  need_immediate_redirect <= (NeedsImmediate and not EX_MEM_MemoryRead and not EX_MEM_MemoryWrite);
+  need_immediate_redirect <= (NeedsImmediate and not EX_MEM_MemoryRead and not EX_MEM_FinalMemoryWrite);
   flushingunit_inst: entity work.FlushingUnit
     port map (
       memory_read_hazard      => memory_read_hazard,
       memory_use_hazard       => memory_use_hazard,
       need_immediate_redirect => need_immediate_redirect,
-      is_return_or_interrupt  => EX_MEM_IsRetINT,
+      take_memory_value       => EX_MEM_TakeMemoryValue,
       branch_jump_taken       => ID_EX_Branch_Taken,
       flush_if_stage          => IF_Flush,
       flush_id_stage          => ID_EX_Flush,
@@ -277,7 +291,7 @@ begin
   -- ============================== Fetch Stage ==============================
   pc_inc              <= std_logic_vector(unsigned(pc_out) + 1);
   take_branch_address <= ID_EX_Immediate when ID_EX_Branch_Taken = '1' else pc_inc;
-  pc_in               <= memory_data when EX_MEM_IsRetINT = '1' else take_branch_address;
+  pc_in               <= memory_data when EX_MEM_TakeMemoryValue = '1' else take_branch_address;
   pc_inst: entity work.PC
     generic map (
       WIDTH => 32
@@ -286,7 +300,7 @@ begin
       clock           => clk,
       reset           => reset,
       write_enable    => PC_Write,
-      initial_address => memory_data(17 downto 0),
+      initial_address => memory_data,
       write_data      => pc_in,
       pc_value        => pc_out
     );
@@ -301,15 +315,14 @@ begin
       new_sp    => MEM_WB_ALU_RESULT,
       sp_value  => sp_value
     );
-  memory_address <= EX_MEM_SpAddress(17 downto 0)  when EX_MEM_AddressType = "01" else
-                    EX_MEM_ALU_RESULT(17 downto 0) when EX_MEM_AddressType = "10" else
+  memory_address <= EX_MEM_SpAddress(17 downto 0)            when EX_MEM_FinalAddressType = "01" else
+                    EX_MEM_ALU_RESULT(17 downto 0)           when EX_MEM_FinalAddressType = "10" else
+                      (17 downto 2 => '0') & EX_MEM_INTindex when EX_MEM_FinalAddressType = "11" else
                     pc_out(17 downto 0);
 
-  -- memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else MEM_WB_ReadData2;
-  --! مين الفلاح اللي كتب العبط دا ؟؟
-  memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else EX_MEM_ReadData2;
+  memory_write_data <= EX_MEM_FinalPCchosen when EX_MEM_CallOrINT = '1' else EX_MEM_ReadData2;
 
-
+  take_reset_address <= (others => '0') when reset = '1' else memory_address;
   id_memory_inst: entity work.ID_Memory
     generic map (
       ADDR_WIDTH => 18,
@@ -317,21 +330,24 @@ begin
     )
     port map (
       clk          => clk,
-      reset        => reset,
-      address_word => memory_address,
-      write_enable => EX_MEM_MemoryWrite,
+      address_word => take_reset_address,
+      write_enable => EX_MEM_FinalMemoryWrite,
       write_data   => memory_write_data,
       read_data    => memory_data
     );
-  pc_chosen <= std_logic_vector(unsigned(pc_inc) + 1);
+
+  pc_chosen <= std_logic_vector(unsigned(pc_inc) + 1) when memory_data(31 downto 27) = CALL_OP else
+               pc_in                                  when int_signal = '1' else
+               pc_inc;
+
+  take_hw_int_instruction <= HW_INT when int_signal = '1' else memory_data;
   if_id_reg_inst: entity work.IF_ID_REG
     port map (
       clk             => clk,
-      -- update this for int so that it chooses between pc_inc and pc_out
       PCchosen_in     => pc_chosen,
       -- this isn't needed anymore
       SP_in           => (others => '0'),
-      Instruction_in  => memory_data,
+      Instruction_in  => take_hw_int_instruction,
       IN_in           => in_port,
       IF_Flush        => IF_Flush,
       IF_ID_Write     => IF_ID_Write,
@@ -379,7 +395,7 @@ begin
       FuncCode           => IF_ID_Instruction(31 downto 27),
 
       IsRetINT           => IsRetINT,
-      ChooseZero         => ChooseZero,
+      IsRTI              => IsRTI,
       CallOrINT          => CallOrINT,
       AddressType        => AddressType,
       MemoryRead         => MemoryRead,
@@ -413,7 +429,7 @@ begin
       Rd_out             => ID_EX_Rd,
       FuncCode_out       => ID_EX_FuncCode,
       IsRetINT_out       => ID_EX_IsRetINT,
-      ChooseZero_out     => ID_EX_ChooseZero,
+      IsRTI_out          => ID_EX_IsRTI,
       CallOrINT_out      => ID_EX_CallOrINT,
       AddressType_out    => ID_EX_AddressType,
       MemoryRead_out     => ID_EX_MemoryRead,
@@ -469,13 +485,22 @@ begin
 
   alu_inst: entity work.ALU
     port map (
+      clk     => clk,
+      A       => ID_EX_ALU_Op1,
+      B       => ID_EX_ALU_Op2,
+      ALU_Sel => ID_EX_alu_sel,
+      Result  => ID_EX_alu_result
+    );
+
+  flagsregister_inst: entity work.FlagsRegister
+    port map (
       clk          => clk,
-      A            => ID_EX_ALU_Op1,
-      B            => ID_EX_ALU_Op2,
-      Modify_flags => ID_EX_Modify_flags,
-      ALU_Sel      => ID_EX_alu_sel,
-      Result       => ID_EX_alu_result,
-      Flags        => ID_EX_alu_flags
+      EX_MEM_IsRTI => EX_MEM_IsRTI,
+      alu_sel      => ID_EX_alu_sel,
+      alu_result   => ID_EX_alu_result,
+      modify_flags => ID_EX_Modify_flags,
+      memory_flags => memory_data(20 downto 18),
+      flags        => ID_EX_alu_flags
     );
 
   ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when ID_EX_BranchType = "00" else
@@ -491,14 +516,15 @@ begin
 
       PCchosen_in      => ID_EX_PCUpdated,
       OLD_SP_in        => ID_EX_ALU_Op2,
+      Flags_In         => ID_EX_alu_flags,
       IN_in            => ID_EX_IN,
-      ALU_RESULT_in    => ID_EX_alu_result,
+      ALU_RESULT_in    => ID_EX_alu_result(31 downto 0),
       ReadData2_in     => RightReadData2,
       ReadAddress1_in  => ID_EX_Rs,
       writeAddress_in  => ID_EX_write_address,
       INTindex_in      => ID_EX_INTindex,
       IsRetINT_in      => ID_EX_IsRetINT,
-      ChooseZero_in    => ID_EX_ChooseZero,
+      IsRTI_in         => ID_EX_IsRTI,
       CallOrINT_in     => ID_EX_CallOrINT,
       AddressType_in   => ID_EX_AddressType,
       MemoryRead_in    => ID_EX_MemoryRead,
@@ -521,7 +547,7 @@ begin
       writeAddress_out => EX_MEM_writeAddress,
       INTindex_out     => EX_MEM_INTindex,
       IsRetINT_out     => EX_MEM_IsRetINT,
-      ChooseZero_out   => EX_MEM_ChooseZero,
+      IsRTI_out        => EX_MEM_IsRTI,
       CallOrINT_out    => EX_MEM_CallOrINT,
       AddressType_out  => EX_MEM_AddressType,
       MemoryRead_out   => EX_MEM_MemoryRead,
@@ -534,11 +560,25 @@ begin
       RegWrite_out     => EX_MEM_RegWrite,
       WriteOutput_out  => EX_MEM_WriteOutput,
       IsSwap_out       => EX_MEM_IsSwap,
-      debug_opcode_out => EX_MEM_debug_opcode
+      debug_opcode_out => EX_MEM_debug_opcode,
+      flags_out        => EX_MEM_flags
     );
 
   -- ============================== Memory Stage =============================
-  EX_MEM_SpAddress <= EX_MEM_ALU_RESULT when EX_MEM_SPDir = '1' else EX_MEM_OLD_SP;
+  EX_MEM_SpAddress        <= EX_MEM_ALU_RESULT when EX_MEM_SPDir = '1' else EX_MEM_OLD_SP;
+  EX_MEM_FinalPCchosen    <= (31 downto 21 => '0') & (EX_MEM_Flags) & EX_MEM_PCchosen(17 downto 0) when EX_MEM_IsINT = '1' else EX_MEM_PCchosen;
+  EX_MEM_FinalAddressType <= "11" when EX_MEM_StageSelector = '1' else EX_MEM_AddressType;
+  EX_MEM_FinalMemoryWrite <= not EX_MEM_StageSelector and EX_MEM_MemoryWrite;
+  EX_MEM_IsIntStall       <= EX_MEM_IsINT and not EX_MEM_StageSelector;
+  EX_MEM_TakeMemoryValue  <= EX_MEM_IsRet or EX_MEM_StageSelector;
+
+  stageselector_inst_memory: entity work.StageSelector
+    port map (
+      clk      => clk,
+      selector => EX_MEM_IsINT,
+      q        => EX_MEM_StageSelector
+    );
+
   mem_wb_reg_inst: entity work.MEM_WB_REG
     port map (
       clk                 => clk,

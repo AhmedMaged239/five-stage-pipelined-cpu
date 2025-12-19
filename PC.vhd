@@ -10,7 +10,7 @@ entity PC is
   port (
     clock           : in  std_logic;
     reset           : in  std_logic;
-    initial_address : in  std_logic_vector(17 downto 0);
+    initial_address : in  std_logic_vector(31 downto 0);
     write_enable    : in  std_logic;
     write_data      : in  std_logic_vector(WIDTH - 1 downto 0);
     pc_value        : out std_logic_vector(WIDTH - 1 downto 0)
@@ -24,8 +24,8 @@ begin
 
   process (clock, reset)
   begin
-    if reset = '1' then
-      pc_q <= (others => '0');
+    if falling_edge(reset) then
+      pc_q <= initial_address;
     elsif rising_edge(clock) then
       if write_enable = '1' then
         pc_q <= write_data;

@@ -50,6 +50,7 @@ OFFSET_INSTRUCTIONS = ["ldd", "std"]
 IMMEDIATE_INSTRUCTIONS = IMMEDIATE_1OP_INSTRUCTIONS + \
     OFFSET_INSTRUCTIONS + ["ldm", "iadd"]
 MAX_IMM = 2 ** 32 - 1
+ADDRESS_MAX = 2 ** 18
 
 
 def output_instruction(sections: list[str]):
@@ -59,10 +60,6 @@ def output_instruction(sections: list[str]):
         bits = bits + len(section)
 
     return "".join(sections) + (32 - bits) * "0"
-
-
-output = []
-labels = {}
 
 
 def get_immediate(imm_value: str):
@@ -97,98 +94,146 @@ def get_reg(reg_input: str):
     return format(reg_address, "03b")
 
 
+output = [format(0, "032b")] * 4 + ["#"] * (ADDRESS_MAX - 4)
+labels = {}
+
+
 with open(in_file, "r") as f:
     lines = f.readlines()
 
-    instruction_index = 0
-
-    for index, line in enumerate(lines):
-        if (line.startswith("--") or line.strip() == ""):
-            continue
-        match = re.search(r'^(?P<label>\w+):', line)
-
-        if (match):
-            label = match.group("label")
-            labels[label.lower()] = instruction_index
-            lines[index] = line.split(":")[1]
-
-        sections = re.findall(r"\w+", lines[index])
-        instruction = [item.lower() for item in sections][0]
-        if (instruction in IMMEDIATE_INSTRUCTIONS):
-            instruction_index = instruction_index + 1
-
-        instruction_index = instruction_index + 1
+    instruction_index = 4
 
     for line in lines:
         if (line.startswith("--") or line.strip() == ""):
             continue
 
-        sections = re.findall(r"\w+", line)
+        location_match = re.search(
+            r'\.(?P<location_type>\w+) (?P<address_value>\w+)', line)
+
+        if (location_match):
+            location_type = location_match.group("location_type")
+            address_value = location_match.group("address_value")
+
+            match location_type:
+                case "start":
+                    output[0] = get_immediate(address_value)
+                case "hw_int":
+                    output[1] = get_immediate(address_value)
+                case "int0":
+                    output[2] = get_immediate(address_value)
+                case "int1":
+                    output[3] = get_immediate(address_value)
+                case "org":
+                    instruction_index = int(get_immediate(address_value), 2)
+            continue
+
+        location_use_match = re.search(
+            r'\.(?P<location_use_type>\w+)', line)
+        if (location_use_match):
+            location_use_type = location_use_match.group("location_use_type")
+            match location_use_type:
+                case "start":
+                    instruction_index = int(output[0], 2)
+                case "hw_int":
+                    instruction_index = int(output[1], 2)
+                case "int0":
+                    instruction_index = int(output[2], 2)
+                case "int1":
+                    instruction_index = int(output[3], 2)
+            continue
+
+        label_match = re.search(r'^(?P<label>\w+):', line)
+
+        if (label_match):
+            label = label_match.group("label")
+            labels[label.lower()] = instruction_index
+            output[instruction_index] = line.split(":")[1].strip()
+        else:
+            output[instruction_index] = line.strip()
+
+        sections = re.findall(r"\w+", output[instruction_index])
+        instruction = [item.lower() for item in sections][0]
+        if (instruction in IMMEDIATE_INSTRUCTIONS):
+            instruction_index = instruction_index + 1
+        instruction_index = instruction_index + 1
+
+    output_index = 4
+
+    while output_index < ADDRESS_MAX:
+        if (output[output_index] == "#"):
+            output[output_index] = output_instruction([INST_OP_CODES['nop']])
+            output_index = output_index + 1
+            continue
+
+        sections = re.findall(r"\w+", output[output_index])
         sections = [item.lower() for item in sections]
 
         match len(sections):
             case 1:
                 instruction, = sections
                 if (instruction not in INST_OP_CODES):
-                    raise Exception(f"Invalid instuction: {instruction}")
+                    raise Exception(
+                        f"Invalid instruction: {instruction}", output_index)
 
-                output_line = output_instruction(
+                output[output_index] = output_instruction(
                     [INST_OP_CODES[instruction]])
-
-                output.append(output_line)
             case 2:
                 instruction, operand = sections
 
                 if (instruction != "int" and instruction not in INST_OP_CODES):
-                    raise Exception(f"Invalid instuction {instruction}")
+                    raise Exception(f"Invalid instruction {instruction}")
 
                 if (instruction == "int"):
-                    output_line = output_instruction(
+                    output[output_index] = output_instruction(
                         [INST_OP_CODES[instruction + " " + operand]])
-                    output.append(output_line)
                     pass
                 elif (instruction in IMMEDIATE_1OP_INSTRUCTIONS):
-                    output.append(output_instruction(
-                        [INST_OP_CODES[instruction]]))
-                    output.append(get_immediate(operand))
+                    output[output_index] = output_instruction(
+                        [INST_OP_CODES[instruction]])
+                    output_index = output_index + 1
+                    output[output_index] = get_immediate(operand)
                 else:
-                    output.append(output_instruction(
-                        [INST_OP_CODES[instruction], get_reg("r0"), get_reg(operand)]))
+                    output[output_index] = output_instruction(
+                        [INST_OP_CODES[instruction], get_reg("r0"), get_reg(operand)])
             case 3:
                 instruction, operand1, operand2 = sections
 
                 if (instruction not in INST_OP_CODES):
-                    raise Exception(f"Invalid instuction {instruction}")
+                    raise Exception(f"Invalid instruction {instruction}")
 
                 if (instruction == "ldm"):
-                    output.append(output_instruction(
-                        [INST_OP_CODES[instruction], get_reg("r0"), get_reg(operand1)]))
-                    output.append(get_immediate(operand2))
+                    output[output_index] = output_instruction(
+                        [INST_OP_CODES[instruction], get_reg("r0"), get_reg(operand1)])
+                    output_index = output_index + 1
+                    output[output_index] = get_immediate(operand2)
                 else:
-                    output.append(output_instruction(
-                        [INST_OP_CODES[instruction], get_reg(operand2), get_reg(operand1)]))
+                    output[output_index] = output_instruction(
+                        [INST_OP_CODES[instruction], get_reg(operand2), get_reg(operand1)])
             case 4:
                 instruction, operand1, operand2, operand3 = sections
 
                 if (instruction not in INST_OP_CODES):
-                    raise Exception(f"Invalid instuction {instruction}")
+                    raise Exception(f"Invalid instruction {instruction}")
 
                 if (instruction == "iadd"):
-                    output.append(output_instruction([INST_OP_CODES[instruction],
-                                  get_reg(operand2), get_reg("r0"), get_reg(operand1)]))
-                    output.append(get_immediate(operand3))
+                    output[output_index] = output_instruction([INST_OP_CODES[instruction],
+                                                               get_reg(operand2), get_reg("r0"), get_reg(operand1)])
+                    output_index = output_index + 1
+                    output[output_index] = get_immediate(operand3)
                 elif (instruction in OFFSET_INSTRUCTIONS):
-                    output.append(output_instruction([INST_OP_CODES[instruction], get_reg(
-                        operand3), get_reg(operand1)]))
-                    output.append(get_immediate(operand2))
+                    output[output_index] = output_instruction([INST_OP_CODES[instruction], get_reg(
+                        operand3), get_reg(operand1)])
+                    output_index = output_index + 1
+                    output[output_index] = get_immediate(operand2)
                 else:
-                    output.append(output_instruction([INST_OP_CODES[instruction], get_reg(
-                        operand2), get_reg(operand3), get_reg(operand1)]))
+                    output[output_index] = output_instruction([INST_OP_CODES[instruction], get_reg(
+                        operand2), get_reg(operand3), get_reg(operand1)])
 
             case _:
                 print("INVALID INSTRUCTION")
 
-ADDRESS_MAX = 2 ** 18
+        output_index = output_index + 1
+
 
 with open(out_file, "w") as f:
     f.write("// instance=" + instance_name + "\n")
