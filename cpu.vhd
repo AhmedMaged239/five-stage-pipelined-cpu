@@ -305,7 +305,10 @@ begin
                     EX_MEM_ALU_RESULT(17 downto 0) when EX_MEM_AddressType = "10" else
                     pc_out(17 downto 0);
 
-  memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else MEM_WB_ReadData2;
+  -- memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else MEM_WB_ReadData2;
+  --! مين الفلاح اللي كتب العبط دا ؟؟
+  memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else EX_MEM_ReadData2;
+
 
   id_memory_inst: entity work.ID_Memory
     generic map (
