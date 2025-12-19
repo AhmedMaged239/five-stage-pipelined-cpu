@@ -7,7 +7,7 @@ entity FlushingUnit is
     memory_use_hazard       : in  std_logic;
     need_immediate_redirect : in  std_logic;
     branch_jump_taken       : in  std_logic;
-    is_return_or_interrupt  : in  std_logic;
+    take_memory_value       : in  std_logic;
     flush_if_stage          : out std_logic;
     flush_id_stage          : out std_logic;
     flush_ex_stage          : out std_logic
@@ -16,8 +16,8 @@ end entity;
 
 architecture comb of FlushingUnit is
 begin
-  flush_if_stage <= branch_jump_taken or need_immediate_redirect or is_return_or_interrupt;
-  flush_id_stage <= is_return_or_interrupt or memory_read_hazard or memory_use_hazard;
-  flush_ex_stage <= is_return_or_interrupt;
+  flush_if_stage <= branch_jump_taken or need_immediate_redirect or take_memory_value;
+  flush_id_stage <= take_memory_value or memory_read_hazard or memory_use_hazard;
+  flush_ex_stage <= take_memory_value;
 end architecture;
 

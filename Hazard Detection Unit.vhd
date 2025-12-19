@@ -118,7 +118,7 @@ begin
       MEM_WB_Write <= '0';
     end if;
 
-    -- E. RESET (Ultimate Override)
+    -- F. RESET (Ultimate Override)
     -- To close everything until the reset it turned off
     if (rising_edge(reset)) then
       PC_Write <= '0';
