@@ -134,8 +134,6 @@ architecture arch of cpu is
   signal EX_MEM_IsSwap       : std_logic;
   signal EX_MEM_debug_opcode : std_logic_vector(4 downto 0);
   -- Writeback Stagle signals
-  signal RightWriteBack : std_logic_vector(31 downto 0);
-
   signal MEM_WB_ALU_RESULT      : std_logic_vector(31 downto 0);
   signal MEM_WB_IN              : std_logic_vector(31 downto 0);
   signal MEM_WB_MemoryRead_data : std_logic_vector(31 downto 0);
@@ -144,12 +142,18 @@ architecture arch of cpu is
   signal MEM_WB_Rs           : std_logic_vector(2 downto 0);
   signal MEM_WB_writeAddress : std_logic_vector(2 downto 0);
 
-  signal MEM_WB_SPWrite      : std_logic;
-  signal MEM_WB_MemToReg     : std_logic_vector(1 downto 0);
-  signal MEM_WB_RegWrite     : std_logic;
-  signal MEM_WB_WriteOutput  : std_logic;
-  signal MEM_WB_IsSwap       : std_logic;
-  signal MEM_WB_debug_opcode : std_logic_vector(4 downto 0);
+  signal MEM_WB_SPWrite             : std_logic;
+  signal MEM_WB_MemToReg            : std_logic_vector(1 downto 0);
+  signal MEM_WB_RegWrite            : std_logic;
+  signal MEM_WB_WriteOutput         : std_logic;
+  signal MEM_WB_IsSwap              : std_logic;
+  signal MEM_WB_debug_opcode        : std_logic_vector(4 downto 0);
+  signal RightWriteBack             : std_logic_vector(31 downto 0);
+  signal MEM_WB_SwapAddressType     : std_logic;
+  signal MEM_WB_SwapStall           : std_logic;
+  signal MEM_WB_RegFileWriteAddress : std_logic_vector(2 downto 0);
+  signal MEM_WB_RegFileWriteData    : std_logic_vector(31 downto 0);
+
   -- Flush Stage signals
   signal IF_Flush                : std_logic;
   signal ID_EX_Flush             : std_logic;
@@ -236,7 +240,7 @@ begin
       IF_ID_rs            => IF_ID_rs,
       IF_ID_rt            => IF_ID_rt,
       int_stall           => IsINT,
-      swap_stall          => IsSwap,
+      swap_stall          => MEM_WB_SwapStall,
       hlt_stall           => HltFreeze,
       PC_Write            => PC_Write,
       IF_ID_Write         => IF_ID_Write,
@@ -328,6 +332,9 @@ begin
   IF_ID_Rt <= IF_ID_Instruction(23 downto 21);
   IF_ID_Rd <= IF_ID_Instruction(20 downto 18);
 
+  MEM_WB_RegFileWriteData    <= MEM_WB_ReadData2 when MEM_WB_SwapAddressType = '1' else RightWriteBack;
+  MEM_WB_RegFileWriteAddress <= MEM_WB_Rs when MEM_WB_SwapAddressType = '1' else MEM_WB_writeAddress;
+
   registerfile_inst: entity work.RegisterFile
     port map (
       clk          => clk,
@@ -335,8 +342,8 @@ begin
       write_enable => MEM_WB_RegWrite,
       read_addr_1  => IF_ID_Rs,
       read_addr_2  => IF_ID_Rt,
-      write_addr   => MEM_WB_writeAddress,
-      write_data   => RightWriteBack,
+      write_addr   => MEM_WB_RegFileWriteAddress,
+      write_data   => MEM_WB_RegFileWriteData,
       read_data_1  => IF_ID_ReadData1_in,
       read_data_2  => IF_ID_ReadData2_in
     );
@@ -559,4 +566,12 @@ begin
 
   RightWriteBack <= MEM_WB_MemoryRead_data when MEM_WB_MemToReg = "10" else
                     MEM_WB_ALU_RESULT;
+
+  stageselector_inst: entity work.StageSelector
+    port map (
+      clk      => clk,
+      selector => MEM_WB_IsSwap,
+      q        => MEM_WB_SwapAddressType
+    );
+  MEM_WB_SwapStall <= not MEM_WB_SwapAddressType and MEM_WB_IsSwap;
 end architecture;
