@@ -172,6 +172,17 @@ architecture arch of cpu is
 begin
 
   -- ============================== Units  ==================================
+  std_push_forward_unit_inst: entity work.STD_PUSH_Forward_Unit
+    port map (
+      EX_MEM_Rd           => EX_MEM_writeAddress,
+      EX_MEM_RegWrite     => EX_MEM_RegWrite,
+      MEM_WB_Rd           => MEM_WB_writeAddress,
+      MEM_WB_RegWrite     => MEM_WB_RegWrite,
+      ID_EX_Rt            => ID_EX_write_address,
+      EX_MEM_ReadAddress1 => EX_MEM_Rs,
+      MEM_WB_ReadAddress1 => MEM_WB_Rs,
+      Special_Forward     => ReadData2_sel
+    );
   controlunit_inst: entity work.ControlUnit
     port map (
       OpCode         => IF_ID_Instruction(31 downto 27),

@@ -12,7 +12,7 @@ entity STD_PUSH_Forward_Unit is
     EX_MEM_ReadAddress1 : in  std_logic_vector(2 downto 0);
     MEM_WB_ReadAddress1 : in  std_logic_vector(2 downto 0);
     Special_Forward     : out std_logic_vector(1 downto 0)
-  )
+  );
 end entity;
 
 architecture stdPushUnit of STD_PUSH_Forward_Unit is
