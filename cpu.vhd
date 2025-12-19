@@ -43,6 +43,7 @@ architecture arch of cpu is
   signal memory_data           : std_logic_vector(31 downto 0);
   signal memory_address        : std_logic_vector(17 downto 0);
   signal memory_write_data     : std_logic_vector(31 downto 0);
+  signal take_reset_address    : std_logic_vector(17 downto 0);
   signal sp_value              : std_logic_vector(31 downto 0);
   signal pc_chosen             : std_logic_vector(31 downto 0);
   -- Decode Stage signals
@@ -286,7 +287,7 @@ begin
       clock           => clk,
       reset           => reset,
       write_enable    => PC_Write,
-      initial_address => memory_data(17 downto 0),
+      initial_address => memory_data,
       write_data      => pc_in,
       pc_value        => pc_out
     );
@@ -307,6 +308,7 @@ begin
 
   memory_write_data <= EX_MEM_PCchosen when EX_MEM_CallOrINT = '1' else MEM_WB_ReadData2;
 
+  take_reset_address <= (others => '0') when reset = '1' else memory_address;
   id_memory_inst: entity work.ID_Memory
     generic map (
       ADDR_WIDTH => 18,
@@ -314,8 +316,7 @@ begin
     )
     port map (
       clk          => clk,
-      reset        => reset,
-      address_word => memory_address,
+      address_word => take_reset_address,
       write_enable => EX_MEM_MemoryWrite,
       write_data   => memory_write_data,
       read_data    => memory_data
