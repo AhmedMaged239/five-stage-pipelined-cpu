@@ -8,7 +8,7 @@ entity ControlUnit is
         -- MEMORY
         IsRetINT       : out std_logic;
         --  This seams to be the or of isRet and isINT signals
-        ChooseZero     : out std_logic;
+        IsRTI          : out std_logic;
         CallOrINT      : out std_logic;
         AddressType    : out std_logic_vector(1 downto 0);
         MemoryRead     : out std_logic;
@@ -64,9 +64,9 @@ architecture CU of ControlUnit is
   constant JMP_OP    : std_logic_vector(4 downto 0) := "10010";
   constant CALL_OP   : std_logic_vector(4 downto 0) := "10011";
   constant RTI_OP    : std_logic_vector(4 downto 0) := "10100";
-  constant INT_M1_OP : std_logic_vector(4 downto 0) := "10101";
-  constant INT_M2_OP : std_logic_vector(4 downto 0) := "10110";
-  constant INT_M3_OP : std_logic_vector(4 downto 0) := "10111";
+  constant INT_M1_OP : std_logic_vector(4 downto 0) := "10111";
+  constant INT_M2_OP : std_logic_vector(4 downto 0) := "10101";
+  constant INT_M3_OP : std_logic_vector(4 downto 0) := "10110";
   constant HLT_OP    : std_logic_vector(4 downto 0) := "11000";
   constant SETC_OP   : std_logic_vector(4 downto 0) := "11001";
   constant RET_OP    : std_logic_vector(4 downto 0) := "11010";
@@ -94,9 +94,8 @@ begin
   NeedsImmediate <= '1' when OpCode = IADD_OP or OpCode = LDD_OP or OpCode = STD_OP or OpCode = LDM_OP or OpCode = JZ_OP or OpCode = JN_OP or OpCode = JC_OP or OpCode = JMP_OP or OpCode = CALL_OP else
                     '0';
 
-  --! this is totally a wrong control signal
-  ChooseZero <= '1' when OpCode = RTI_OP else
-                '0';
+  IsRTI <= '1' when OpCode = RTI_OP else
+           '0';
 
   CallOrINT <= '1' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP or OpCode = CALL_OP else
                '0';
@@ -109,7 +108,7 @@ else
                  "00";
   -- THE DEFAULT VALUE IS 00 
   -- be careful when integrating with the intThing
-  MemoryRead <= '1' when OpCode = LDD_OP or OpCode = STD_OP or OpCode = POP_OP or OpCode = RTI_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
+  MemoryRead <= '1' when OpCode = LDD_OP or OpCode = STD_OP or OpCode = POP_OP else
                 '0';
 
   MemoryWrite <= '1' when OpCode = STD_OP or OpCode = PUSH_OP or OpCode = CALL_OP or OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
@@ -153,7 +152,7 @@ else
   isINTSignal <= '1' when OpCode = INT_M1_OP or OpCode = INT_M2_OP or OpCode = INT_M3_OP else
                  '0';
 
-  IsRetSignal <= '1' when OpCode = RET_OP else
+  IsRetSignal <= '1' when OpCode = RET_OP or OpCode = RTI_OP else -- Added RTI here -AJ
                  '0';
 
   isINT    <= isINTSignal;

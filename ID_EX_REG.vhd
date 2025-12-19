@@ -21,7 +21,7 @@ entity ID_EX_REG is
 
     -- CONTROL UNIT 
     IsRetINT           : in  std_logic;
-    ChooseZero         : in  std_logic;
+    IsRTI              : in  std_logic;
     CallOrINT          : in  std_logic;
     AddressType        : in  std_logic_vector(1 downto 0);
     MemoryRead         : in  std_logic;
@@ -58,7 +58,7 @@ entity ID_EX_REG is
 
     -- CONTROL OUTPUT
     IsRetINT_out       : out std_logic;
-    ChooseZero_out     : out std_logic;
+    IsRTI_out          : out std_logic;
     CallOrINT_out      : out std_logic;
     AddressType_out    : out std_logic_vector(1 downto 0);
     MemoryRead_out     : out std_logic;
@@ -91,8 +91,8 @@ architecture IDEXReg of ID_EX_REG is
   signal reg_FuncCode                                                               : std_logic_vector(4 downto 0)  := "11011";
 
   --    control one-bit 
-  signal reg_IsRetINT, reg_ChooseZero, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, reg_SPWrite, reg_IsINT, reg_IsRet, reg_Jump, reg_FlagRestore, reg_RegDst, reg_NeedsImmediate, reg_RemoveFreeze, reg_HltFreeze, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic                    := '0';
-  signal reg_ALUSource                                                                                                                                                                                                                                                     : std_logic_vector(1 downto 0) := "00";
+  signal reg_IsRetINT, reg_IsRTI, reg_CallOrINT, reg_MemoryRead, reg_MemoryWrite, reg_SPDir, reg_SPWrite, reg_IsINT, reg_IsRet, reg_Jump, reg_FlagRestore, reg_RegDst, reg_NeedsImmediate, reg_RemoveFreeze, reg_HltFreeze, reg_RegWrite, reg_WriteOutput, reg_IsSwap : std_logic                    := '0';
+  signal reg_ALUSource                                                                                                                                                                                                                                                : std_logic_vector(1 downto 0) := "00";
 
   -- control multi-bit
   signal reg_AddressType, reg_BranchType : std_logic_vector(1 downto 0) := "00";
@@ -107,7 +107,7 @@ begin
       if (ID_EX_Flush = '1') then
         -- Single-bit signals
         reg_IsRetINT <= '0';
-        reg_ChooseZero <= '0';
+        reg_IsRTI <= '0';
         reg_CallOrINT <= '0';
         reg_MemoryRead <= '0';
         reg_MemoryWrite <= '0';
@@ -147,7 +147,7 @@ begin
         reg_FuncCode <= FuncCode;
 
         reg_IsRetINT <= IsRetINT;
-        reg_ChooseZero <= ChooseZero;
+        reg_IsRTI <= IsRTI;
         reg_CallOrINT <= CallOrINT;
         reg_MemoryRead <= MemoryRead;
         reg_MemoryWrite <= MemoryWrite;
@@ -189,7 +189,7 @@ begin
 
   -- control output
   IsRetINT_out       <= reg_IsRetINT;
-  ChooseZero_out     <= reg_ChooseZero;
+  IsRTI_out          <= reg_IsRTI;
   CallOrINT_out      <= reg_CallOrINT;
   AddressType_out    <= reg_AddressType;
   MemoryRead_out     <= reg_MemoryRead;

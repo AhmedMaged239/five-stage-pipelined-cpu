@@ -6,9 +6,9 @@ delete wave *
 -- Config
 set include_ifid_signals 0
 set include_idex_signals 1
-set include_exmem_signals 1
-set include_memwb_signals 0 
-set include_control_signals 1
+set include_exmem_signals 0
+set include_memwb_signals 1 
+set include_control_signals 0
 set include_flush_signals 0
 set include_hazard_signals 1
 
@@ -44,12 +44,13 @@ add wave -radix hex /cpu/ID_EX_Alu_Op2
 add wave -radix hex /cpu/ID_EX_alu_result
 add wave /cpu/ID_EX_alu_flags
 add wave /cpu/ID_EX_alu_sel
+add wave /cpu/ReadData2_sel
 
 if {$include_control_signals} {
     add wave -divider "Control Unit Signals"
 
     add wave /cpu/IsRetINT
-    add wave /cpu/ChooseZero
+    add wave /cpu/IsRTI
     add wave /cpu/CallOrINT
     add wave /cpu/AddressType
     add wave /cpu/MemoryRead
@@ -72,6 +73,7 @@ if {$include_control_signals} {
     add wave /cpu/IsINT
     add wave /cpu/IsRet
 }
+
 # IF/ID Stage Signals
 if {$include_ifid_signals} {
     add wave -divider "IF/ID Pipeline Register"
@@ -104,7 +106,7 @@ if {$include_idex_signals} {
     
     add wave -divider "ID/EX Control Signals"
     add wave /cpu/ID_EX_IsRetINT
-    add wave /cpu/ID_EX_ChooseZero
+    add wave /cpu/ID_EX_IsRTI
     add wave /cpu/ID_EX_CallOrINT
     add wave /cpu/ID_EX_AddressType
     add wave /cpu/ID_EX_MemoryRead
@@ -145,7 +147,7 @@ if {$include_exmem_signals} {
     
     add wave -divider "EX/MEM Control Signals"
     add wave /cpu/EX_MEM_IsRetINT
-    add wave /cpu/EX_MEM_ChooseZero
+    add wave /cpu/EX_MEM_IsRTI
     add wave /cpu/EX_MEM_CallOrINT
     add wave /cpu/EX_MEM_AddressType
     add wave /cpu/EX_MEM_MemoryRead
@@ -186,7 +188,6 @@ if {$include_flush_signals} {
     add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_id_stage
     add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_ex_stage
 }
-
 # Hazard Unit Signals
 if {$include_hazard_signals} {
      add wave -divider "Hazard Signals"
@@ -197,14 +198,19 @@ if {$include_hazard_signals} {
     add wave -position insertpoint sim:/cpu/hazarddetection_inst/MEM_WB_Write
 }
 
--- Force values
-force -freeze sim:/cpu/in_port 32'h00000001 0
-force -freeze sim:/cpu/reset 0 0
-force -freeze sim:/cpu/clk 0 0, 1 {50 ps} -r 100
-run
+
 
 -- Memory Loading
 -- change the path to the appropriate path on your computer
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/out.mem /cpu/id_memory_inst/mem
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/reg.mem /cpu/registerfile_inst/registers
 
+-- Force values
+force -freeze sim:/cpu/in_port 32'h00000001 0
+force -freeze sim:/cpu/clk 0 0, 1 {50 ps} -r 100
+
+-- Reset first before beginning the simulation
+force -freeze sim:/cpu/reset 1 0
+run
+force -freeze sim:/cpu/reset 0 0
+run

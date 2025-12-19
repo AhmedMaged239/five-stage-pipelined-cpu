@@ -33,9 +33,9 @@ architecture arch of debug_instruction is
   constant JMP_OP    : std_logic_vector(4 downto 0) := "10010";
   constant CALL_OP   : std_logic_vector(4 downto 0) := "10011";
   constant RTI_OP    : std_logic_vector(4 downto 0) := "10100";
-  constant INT_M1_OP : std_logic_vector(4 downto 0) := "10101";
-  constant INT_M2_OP : std_logic_vector(4 downto 0) := "10110";
-  constant INT_M3_OP : std_logic_vector(4 downto 0) := "10111";
+  constant INT_M1_OP : std_logic_vector(4 downto 0) := "10111";
+  constant INT_M2_OP : std_logic_vector(4 downto 0) := "10101";
+  constant INT_M3_OP : std_logic_vector(4 downto 0) := "10110";
   constant HLT_OP    : std_logic_vector(4 downto 0) := "11000";
   constant SETC_OP   : std_logic_vector(4 downto 0) := "11001";
   constant RET_OP    : std_logic_vector(4 downto 0) := "11010";
