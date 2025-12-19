@@ -10,6 +10,7 @@ set include_exmem_signals 1
 set include_memwb_signals 0 
 set include_control_signals 1
 set include_flush_signals 0
+set include_hazard_signals 1
 
 -- Waves
 add wave -divider "General Signals"
@@ -184,6 +185,16 @@ if {$include_flush_signals} {
     add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_if_stage
     add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_id_stage
     add wave -position insertpoint sim:/cpu/flushingunit_inst/flush_ex_stage
+}
+
+# Hazard Unit Signals
+if {$include_hazard_signals} {
+     add wave -divider "Hazard Signals"
+    add wave -position insertpoint sim:/cpu/hazarddetection_inst/PC_Write
+    add wave -position insertpoint sim:/cpu/hazarddetection_inst/IF_ID_Write
+    add wave -position insertpoint sim:/cpu/hazarddetection_inst/ID_EX_Write
+    add wave -position insertpoint sim:/cpu/hazarddetection_inst/EX_MEM_Write
+    add wave -position insertpoint sim:/cpu/hazarddetection_inst/MEM_WB_Write
 }
 
 -- Force values
