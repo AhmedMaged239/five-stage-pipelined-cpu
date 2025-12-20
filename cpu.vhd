@@ -280,6 +280,7 @@ begin
   -- need_immediate_redirect <= (NeedsImmediate and not EX_MEM_MemoryRead and not EX_MEM_MemoryWrite);
   flushingunit_inst: entity work.FlushingUnit
     port map (
+      reset                   => reset,
       memory_read_hazard      => memory_read_hazard,
       memory_use_hazard       => memory_use_hazard,
       need_immediate_redirect => need_immediate_redirect,

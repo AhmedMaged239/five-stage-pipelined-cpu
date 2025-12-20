@@ -120,16 +120,6 @@ begin
 
     -- F. RESET (Ultimate Override)
     -- To close everything until the reset it turned off
-    if (rising_edge(reset)) then
-      PC_Write <= '0';
-      IF_ID_Write <= '0';
-      ID_EX_Write <= '0';
-      EX_MEM_Write <= '0';
-      MEM_WB_Write <= '0';
-      memory_read_hazard <= '0';
-    end if;
-
-    -- Return everything to normal
     if (falling_edge(reset)) then
       PC_Write <= '1';
       IF_ID_Write <= '1';
