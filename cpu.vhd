@@ -500,13 +500,15 @@ begin
 
   flagsregister_inst: entity work.FlagsRegister
     port map (
-      clk          => clk,
-      EX_MEM_IsRTI => EX_MEM_IsRTI,
-      alu_sel      => ID_EX_alu_sel,
-      alu_result   => ID_EX_alu_result,
-      modify_flags => ID_EX_Modify_flags,
-      memory_flags => memory_data(20 downto 18),
-      flags        => ID_EX_alu_flags
+      clk                => clk,
+      EX_MEM_IsRTI       => EX_MEM_IsRTI,
+      opcode             => ID_EX_FuncCode,
+      ID_EX_Branch_Taken => ID_EX_Branch_Taken,
+      alu_sel            => ID_EX_alu_sel,
+      alu_result         => ID_EX_alu_result,
+      modify_flags       => ID_EX_Modify_flags,
+      memory_flags       => memory_data(20 downto 18),
+      flags              => ID_EX_alu_flags
     );
 
   ID_EX_Branch_Flag <= ID_EX_alu_flags(0) when ID_EX_BranchType = "00" else

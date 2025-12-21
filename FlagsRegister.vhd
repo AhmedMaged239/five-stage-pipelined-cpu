@@ -4,13 +4,15 @@ library IEEE;
 
 entity FlagsRegister is
   port (
-    clk          : in  std_logic;
-    EX_MEM_IsRTI : in  std_logic;
-    alu_sel      : in  std_logic_vector(3 downto 0);
-    alu_result   : in  std_logic_vector(32 downto 0);
-    modify_flags : in  std_logic;
-    memory_flags : in  std_logic_vector(2 downto 0);
-    flags        : out std_logic_vector(2 downto 0)
+    clk                : in  std_logic;
+    EX_MEM_IsRTI       : in  std_logic;
+    opcode             : in  std_logic_vector(4 downto 0);
+    ID_EX_Branch_Taken : in  std_logic;
+    alu_sel            : in  std_logic_vector(3 downto 0);
+    alu_result         : in  std_logic_vector(32 downto 0);
+    modify_flags       : in  std_logic;
+    memory_flags       : in  std_logic_vector(2 downto 0);
+    flags              : out std_logic_vector(2 downto 0)
   );
 end entity;
 
@@ -19,6 +21,10 @@ architecture arch of FlagsRegister is
   signal negative_flag : std_logic := '0';
   signal carry_flag    : std_logic := '0';
 
+  -- Opcode constants
+  constant JZ_OP : std_logic_vector(4 downto 0) := "01111";
+  constant JN_OP : std_logic_vector(4 downto 0) := "10000";
+  constant JC_OP : std_logic_vector(4 downto 0) := "10001";
 begin
 
   process (clk, EX_MEM_IsRTI)
@@ -27,17 +33,21 @@ begin
       zero_flag <= memory_flags(0);
       negative_flag <= memory_flags(1);
       carry_flag <= memory_flags(2);
-    elsif (falling_edge(clk) and Modify_flags = '1') then
+    elsif (rising_edge(clk) and Modify_flags = '1') then
       -- Drive Flags
-      -- Zero Flag (Z): 1 if result is zero
-      if (alu_result(31 downto 0) = x"00000000") then
-        zero_flag <= '1';
-      else
+      -- Zero Flag (Z): 1 if result is zero or JZ 
+      if ((opcode = JZ_OP and ID_EX_Branch_Taken = '1') or alu_result(31 downto 0) /= x"00000000") then
         zero_flag <= '0';
+      else
+        zero_flag <= '1';
       end if;
 
       -- Negative Flag (N): 1 if MSB (bit 31) is 1
-      negative_flag <= alu_result(31);
+      if (alu_result(31) = '0' or (opcode = JN_OP and ID_EX_Branch_Taken = '1')) then
+        negative_flag <= '0';
+      else
+        negative_flag <= '1';
+      end if;
 
       -- Carry Flag (C): 
       -- If Op is SETC ("1000"), force 1. 
@@ -45,7 +55,11 @@ begin
       if (alu_sel = "1000") then
         carry_flag <= '1';
       else
-        carry_flag <= alu_result(32);
+        if ((opcode = JC_OP and ID_EX_Branch_Taken = '1')) then
+          carry_flag <= '0';
+        else
+          carry_flag <= '1';
+        end if;
       end if;
     end if;
   end process;
