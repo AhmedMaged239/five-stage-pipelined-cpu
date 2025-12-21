@@ -75,9 +75,12 @@ def get_immediate(imm_value: str):
                 imm_value = labels[imm_value]
             else:
                 raise Exception("Invalid immediate format")
-
     if (imm_value > MAX_IMM):
         raise Exception("Out of range immediate")
+
+    # https://stackoverflow.com/questions/34300336/negative-numbers-to-binary-system-with-python
+    if (imm_value < 0):
+        imm_value = imm_value + (1 << 32)
 
     return format(imm_value, "032b")
 
@@ -165,7 +168,7 @@ with open(in_file, "r") as f:
             output_index = output_index + 1
             continue
 
-        sections = re.findall(r"\w+", output[output_index])
+        sections = re.findall(r"-?\w+", output[output_index])
         sections = [item.lower() for item in sections]
 
         match len(sections):

@@ -73,7 +73,7 @@ architecture arch of cpu is
   signal ID_EX_Forward1, ID_EX_Forward2 : std_logic_vector(2 downto 0);
 
   --  the STD glorious forward (0.0 Okay bruh -aj) 
-  signal ReadData2_sel  : std_logic_vector(1 downto 0);
+  signal ReadData2_sel  : std_logic_vector(2 downto 0);
   signal RightReadData2 : std_logic_vector(31 downto 0);
 
   signal ID_EX_PCUpdated : std_logic_vector(31 downto 0);
@@ -188,14 +188,16 @@ begin
   -- ============================== Units  ==================================
   std_push_forward_unit_inst: entity work.STD_PUSH_Forward_Unit
     port map (
-      EX_MEM_Rd           => EX_MEM_writeAddress,
-      EX_MEM_RegWrite     => EX_MEM_RegWrite,
-      MEM_WB_Rd           => MEM_WB_writeAddress,
-      MEM_WB_RegWrite     => MEM_WB_RegWrite,
-      ID_EX_Rt            => ID_EX_write_address,
-      EX_MEM_ReadAddress1 => EX_MEM_Rs,
-      MEM_WB_ReadAddress1 => MEM_WB_Rs,
-      Special_Forward     => ReadData2_sel
+      EX_MEM_Rd       => EX_MEM_writeAddress,
+      EX_MEM_RegWrite => EX_MEM_RegWrite,
+      MEM_WB_Rd       => MEM_WB_writeAddress,
+      MEM_WB_RegWrite => MEM_WB_RegWrite,
+      ID_EX_Rt        => ID_EX_write_address,
+      EX_MEM_Rs       => EX_MEM_Rs,
+      MEM_WB_Rs       => MEM_WB_Rs,
+      EX_MEM_IsSwap   => EX_MEM_IsSwap,
+      MEM_WB_IsSwap   => MEM_WB_IsSwap,
+      Special_Forward => ReadData2_sel
     );
   controlunit_inst: entity work.ControlUnit
     port map (
@@ -481,8 +483,10 @@ begin
                    ID_EX_ALU_Source_Value;
 
   --  STD_PUSH forwarding unit
-  RightReadData2 <= RightWriteBack    when ReadData2_sel = "01" else
-                    EX_MEM_ALU_RESULT when ReadData2_sel = "10" else
+  RightReadData2 <= EX_MEM_ALU_RESULT when ReadData2_sel = "001" else
+                    RightWriteBack    when ReadData2_sel = "010" else
+                    EX_MEM_ReadData2  when ReadData2_sel = "011" else
+                    MEM_WB_ReadData2  when ReadData2_sel = "100" else
                     ID_EX_ReadData2;
 
   alu_inst: entity work.ALU
