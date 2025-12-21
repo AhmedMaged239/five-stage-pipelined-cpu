@@ -16,6 +16,9 @@ entity hazarddetection is
     IF_ID_rs            : in  std_logic_vector(2 downto 0);
     IF_ID_rt            : in  std_logic_vector(2 downto 0);
 
+    -- Branch Related Inputs
+    ID_EX_Branch_Taken  : in  std_logic;
+
     -- Special Stalls
     int_stall           : in  std_logic;
     swap_stall          : in  std_logic;
@@ -47,7 +50,7 @@ architecture Behavioral of hazarddetection is
   constant LDD_OP  : std_logic_vector(4 downto 0) := "01000";
 
 begin
-  process (reset, opcode, EX_MEM_memory_write, EX_MEM_memory_read, ID_EX_memory_read, ID_EX_rt, IF_ID_rs, IF_ID_rt, int_stall, swap_stall, hlt_stall)
+  process (reset, opcode, EX_MEM_memory_write, EX_MEM_memory_read, ID_EX_memory_read, ID_EX_rt, IF_ID_rs, IF_ID_rt, int_stall, swap_stall, hlt_stall, ID_EX_Branch_Taken)
   begin
     ----------------------------------------------------------
     -- 1. DEFAULT STATE: EVERYTHING RUNS (Write = '1')
@@ -67,6 +70,9 @@ begin
     if (EX_MEM_memory_read = '1' or EX_MEM_memory_write = '1') then
       PC_Write <= '0';
       IF_ID_Write <= '0';
+      if (ID_EX_Branch_Taken = '1') then
+        ID_EX_Write <= '0';
+      end if;
       memory_use_hazard <= '1';
     end if;
 

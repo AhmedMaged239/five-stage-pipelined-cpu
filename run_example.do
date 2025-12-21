@@ -18,7 +18,6 @@ add wave sim:/cpu/clk
 add wave sim:/cpu/reset 
 add wave -radix hex sim:/cpu/in_port 
 add wave -radix hex sim:/cpu/out_port 
-add wave -radix hex sim:/cpu/int_signal
 add wave -divider "Stage Outputs"
 add wave  sim:/cpu/debug_instruction_inst/fetch
 add wave  sim:/cpu/debug_instruction_inst/decode
@@ -205,8 +204,6 @@ if {$include_hazard_signals} {
 -- change the path to the appropriate path on your computer
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/out.mem /cpu/id_memory_inst/mem
 mem load -i D:/Projects/arch-pipelined-cpu/scripts/reg.mem /cpu/registerfile_inst/registers
-
-force -freeze sim:/cpu/int_signal 0 0
 
 -- Force values
 force -freeze sim:/cpu/in_port 32'h00000001 0

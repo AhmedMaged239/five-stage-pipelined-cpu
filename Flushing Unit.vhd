@@ -19,7 +19,7 @@ architecture comb of FlushingUnit is
 begin
   flush_if_stage <= branch_jump_taken or (need_immediate_redirect and not memory_use_hazard) or take_memory_value or (memory_use_hazard and not need_immediate_redirect) or reset;
   flush_id_stage <= take_memory_value or memory_read_hazard or (memory_use_hazard and need_immediate_redirect);
-  flush_ex_stage <= take_memory_value;
+  flush_ex_stage <= take_memory_value or (branch_jump_taken and memory_use_hazard);
 end architecture;
 -- flush_if_stage <= branch_jump_taken or need_immediate_redirect or is_return_or_interrupt;
 -- flush_id_stage <= is_return_or_interrupt or memory_read_hazard or memory_use_hazard;

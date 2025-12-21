@@ -263,6 +263,7 @@ begin
       EX_MEM_memory_write => EX_MEM_FinalMemoryWrite,
       EX_MEM_memory_read  => EX_MEM_MemoryRead,
       ID_EX_memory_read   => ID_EX_MemoryRead,
+      ID_EX_Branch_Taken  => ID_EX_Branch_Taken,
       ID_EX_rt            => ID_EX_rt,
       IF_ID_rs            => IF_ID_rs,
       IF_ID_rt            => IF_ID_rt,

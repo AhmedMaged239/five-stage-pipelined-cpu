@@ -33,32 +33,42 @@ begin
       zero_flag <= memory_flags(0);
       negative_flag <= memory_flags(1);
       carry_flag <= memory_flags(2);
-    elsif (rising_edge(clk) and Modify_flags = '1') then
-      -- Drive Flags
-      -- Zero Flag (Z): 1 if result is zero or JZ 
-      if ((opcode = JZ_OP and ID_EX_Branch_Taken = '1') or alu_result(31 downto 0) /= x"00000000") then
-        zero_flag <= '0';
-      else
-        zero_flag <= '1';
-      end if;
-
-      -- Negative Flag (N): 1 if MSB (bit 31) is 1
-      if (alu_result(31) = '0' or (opcode = JN_OP and ID_EX_Branch_Taken = '1')) then
-        negative_flag <= '0';
-      else
-        negative_flag <= '1';
-      end if;
-
-      -- Carry Flag (C): 
-      -- If Op is SETC ("1000"), force 1. 
-      -- Otherwise, take the 33rd bit (index 32).
-      if (alu_sel = "1000") then
-        carry_flag <= '1';
-      else
-        if ((opcode = JC_OP and ID_EX_Branch_Taken = '1')) then
-          carry_flag <= '0';
+    elsif (rising_edge(clk)) then
+      if (modify_flags = '1') then
+        -- Drive Flags
+        -- Zero Flag (Z): 1 if result is zero
+        if (alu_result(31 downto 0) = x"00000000") then
+          zero_flag <= '1';
         else
+          zero_flag <= '0';
+        end if;
+
+        -- Negative Flag (N): 1 if MSB (bit 31) is 1
+        negative_flag <= alu_result(31);
+
+        -- Carry Flag (C): 
+        -- If Op is SETC ("1000"), force 1. 
+        -- Otherwise, take the 33rd bit (index 32).
+        if (alu_sel = "1000") then
           carry_flag <= '1';
+        else
+          carry_flag <= alu_result(32);
+        end if;
+
+      elsif (ID_EX_Branch_Taken = '1') then
+        if (opcode = JZ_OP)
+        then
+          zero_flag <= '0';
+        end if;
+
+        if (opcode = JN_OP)
+        then
+          negative_flag <= '0';
+        end if;
+
+        if (opcode = JC_OP)
+        then
+          carry_flag <= '0';
         end if;
       end if;
     end if;

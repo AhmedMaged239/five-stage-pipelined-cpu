@@ -86,15 +86,15 @@ begin
       -- === BRANCHING ===
       when "01111" => -- JZ
         ALU_Sel <= "0000";
-        Modify_flags <= '1';
+        Modify_flags <= '0';
 
       when "10000" => -- JN
         ALU_Sel <= "0000";
-        Modify_flags <= '1';
+        Modify_flags <= '0';
 
       when "10001" => -- JC
         ALU_Sel <= "0000";
-        Modify_flags <= '1';
+        Modify_flags <= '0';
 
       when "10010" => -- JMP
         ALU_Sel <= "0000";

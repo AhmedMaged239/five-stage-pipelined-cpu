@@ -1,0 +1,670 @@
+Simple but ninja
+
+IADD R1, R0, 10
+ADD R2, R1, R1
+------------------
+LDM R1, 5
+ADD R2, R1, R1
+ADD R3, R2, R1
+ADD R4, R3, R2
+HLT
+------------------
+LDM R1, 100
+STD R1, 0(R0)
+HLT
+------------------
+IADD R3, R0, 5
+STD R3, 20(R0)
+LDD R1, 20(R0)
+ADD R2, R1, R1
+------------------
+IADD R1, R0, 20
+IADD R2, R0, 30
+STD R1, 20(R0)
+STD R2, 20(R0)
+LDD R3, 20(R0)
+------------------
+IADD R4, R0, 8
+STD R4, 20(R0)
+mov R4, R0
+LDD R4, 20(R4)
+------------------
+LDM R0, 5
+IADD R1, R0, 10
+IADD R2, R0, 10
+SUB R3, R1, R2
+JZ target
+IADD R4, R0, 99
+target: IADD R5, R0, 50
+------------------
+IADD R1, R0, 15
+CALL func
+HLT
+ADD R2, R2, R2
+func: ADD R2, R1, R1
+RET
+-------------------
+IADD R1, R0, 10
+STD R1, 0(R0)
+LDD R2, 0(R0)
+STD R2, 1(R0)
+LDD R3, 1(R0)
+-------------------
+IADD R1, R0, 7
+ADD R2, R1, R1
+STD R2, 3(R0)
+LDD R3, 3(R0)
+ADD R4, R3, R1
+-------------------
+SETC
+IADD R1, R0, 5
+IADD R2, R0, 10
+ADD R3, R1, R2
+-------------------
+IADD R1, R0, 5
+MOV R3, R1
+NOT R1
+MOV R2, R1
+ADD R4, R2, R3
+-------------------
+IADD R1, R0, 10
+INC R1
+INC R1
+INC R1
+ADD R2, R1, R0
+-------------------
+IADD R1, R0, 7
+IADD R2, R0, 3
+SWAP R1, R2
+ADD R3, R1, R2
+SWAP R1, R2
+SUB R4, R1, R2
+R1=7, R2=3, R3=10, R4=4
+--------------------
+KILLER 
+IADD R1, R0, 7
+IADD R2, R0, 3
+SWAP R1, R2
+SWAP R2, R1
+SWAP R1, R2
+SWAP R2, R1
+----------------
+IADD R1, R0, 7
+IADD R2, R0, 3
+SWAP R1, R2
+SWAP R2, R1
+SWAP R1, R2
+SWAP R1, R2
+--------------------
+IADD R1, R0, 15
+IADD R2, R0, 7
+AND R3, R1, R2
+ADD R4, R3, R1
+R1=15, R2=7, R3=7, R4=22
+--------------------
+IADD R1, R0, 8
+PUSH R1
+IADD R1, R0, 15
+POP R2
+ADD R3, R1, R2
+R1=15, R2=8, R3=23
+--------------------
+IADD R1, R0, 8
+PUSH R1
+IADD R2, R0, 15
+PUSH R2
+POP R1
+POP R2
+---------------------
+IADD R1, R0, 10
+SUB R2, R1, R1
+JZ skip
+IADD R3, R0, 99
+skip: IADD R4, R0, 50
+---------------------
+IADD R1, R0, 10
+SUB R2, R1, R1
+JZ skip
+IADD R3, R0, 99
+skip: IADD R4, R0, 50
+---------------------
+IADD R1, R0, 10
+IADD R2, R0, 5
+SUB R3, R1, R2
+JZ skip
+IADD R4, R0, 88
+skip: HLT
+----------------------
+IADD R1, R0, 3
+IADD R2, R0, 8
+SUB R3, R1, R2
+JN neg
+IADD R4, R0, 10
+neg: IADD R5, R0, 20
+R3=-5, R4=0, R5=20
+---------------------
+IADD R1, R0, 5
+JMP target
+IADD R2, R0, 99
+IADD R3, R0, 88
+target: IADD R4, R0, 42
+--------------------
+IADD R1, R0, 123
+OUT R1
+IADD R2, R0, 45
+OUT R2
+-------------------
+IADD R1, R0, 6
+PUSH R1
+INC R1
+POP R2
+ADD R3, R1, R2
+PUSH R3
+POP R4
+---------------------
+IADD R1, R0, 20
+STD R1, 5(R0)
+PUSH R1
+LDD R2, 5(R0)
+POP R3
+ADD R4, R2, R3
+---------------------
+LDM R1, 10
+IN R1
+ADD R2, R1, R1
+OUT R2
+------------------------
+IN R1
+IN R2
+IN R3
+ADD R4, R1, R2
+ADD R5, R4, R3
+OUT R5
+------------------------
+IN R1
+STD R1, 5(R0)
+LDD R2, 5(R0)
+OUT R2
+-----------------------
+IN R1
+OUT R1
+IADD R2, R1, 10
+OUT R2
+IN R3
+ADD R4, R1, R3
+OUT R4
+------------------------
+IN R1
+IADD R2, R0, 5
+SUB R3, R1, R2
+JN negative
+IADD R4, R0, 100
+OUT R4
+HLT
+negative: IADD R4, R0, 200
+OUT R4
+HLT
+-----------------------
+IN R1
+PUSH R1
+IN R2
+INC R2
+PUSH R2
+POP R3
+POP R4
+OUT R3
+OUT R4
+HLT
+---------------------
+IADD R1, R0, 50
+OUT R1
+INC R1
+OUT R1
+INC R1
+OUT R1
+HLT
+-----------------------
+IADD R7, R0, 3
+IADD R6, R0, 0
+loop: IN R1
+ADD R6, R6, R1
+INC R2
+SUB R3, R2, R7
+JN loop
+OUT R6
+HLT
+-----------------------
+IN R1
+CALL process
+OUT R2
+HLT
+process: ADD R2, R1, R1
+RET
+----------------------
+======================
+Program 1 (array sum)
+.start 5
+
+.start
+IADD R1, R0, 10
+STD R1, 0(R0)
+IADD R1, R0, 20
+STD R1, 1(R0)
+IADD R1, R0, 30
+STD R1, 2(R0)
+IADD R1, R0, 40
+STD R1, 3(R0)
+IADD R1, R0, 50
+STD R1, 4(R0)
+IADD R7, R0, 5
+IADD R6, R0, 0
+IADD R3, R0, 0
+loop: LDD R1, 0(R3)
+ADD R6, R6, R1
+INC R3
+SUB R2, R3, R7
+JZ done
+JMP loop
+done: OUT R6
+HLT
+R0 = 0
+R1 = 50 (last loaded value)
+R2 = 0 (exit condition)
+R3 = 5 (final index)
+R4 = 0
+R5 = 0
+R6 = 150 (sum: 10+20+30+40+50)
+R7 = 5 (array size)
+
+Memory[0] = 10
+Memory[1] = 20
+Memory[2] = 30
+Memory[3] = 40
+Memory[4] = 50
+===========================
+Program 2 (power)
+.start 5
+
+.start
+IADD R1, R0, 2
+IADD R2, R0, 5
+IADD R3, R0, 1
+IADD R7, R0, 0
+pow_loop: SUB R4, R7, R2
+JZ done
+IADD R5, R0, 0
+IADD R6, R0, 0
+mult_loop: ADD R5, R5, R3
+INC R6
+SUB R4, R6, R1
+JN mult_loop
+IADD R3, R5, 0
+INC R7
+JMP pow_loop
+done: OUT R3
+HLT
+
+R0 = 0
+R1 = 2 (base)
+R2 = 5 (exponent)
+R3 = 32 (2^5 = 2×2×2×2×2)
+R4 = 0
+R5 = 32
+R6 = 2
+R7 = 5
+=========================
+Program 3 (Factorial (4))
+.start 5
+
+.start
+IADD R1, R0, 4
+IADD R2, R0, 1
+IADD R3, R0, 2
+fact_loop: SUB R6, R3, R1
+JN do_mult
+JZ do_mult
+JMP done
+do_mult: IADD R4, R0, 0
+IADD R5, R0, 0
+mult_loop: ADD R4, R4, R2
+INC R5
+SUB R6, R5, R3
+JN mult_loop
+IADD R2, R4, 0
+INC R3
+JMP fact_loop
+done: OUT R2
+HLT
+R0 = 0
+R1 = 4
+R2 = 24 (4! = 1×2×3×4)
+R3 = 5
+R4 = 24
+R5 = 4
+R6 = 1
+R7 = 0
+=======================
+Program 4 (GCD 48 and 18)
+.start 5
+
+.start
+IADD R1, R0, 48
+IADD R2, R0, 18
+gcd_loop: SUB R3, R1, R2
+JZ done
+JN swap
+IADD R1, R3, 0
+JMP gcd_loop
+swap: SUB R4, R2, R1
+IADD R2, R1, 0
+IADD R1, R4, 0
+JMP gcd_loop
+done: OUT R1
+HLT
+
+R0 = 0
+R1 = 6 (GCD of 48 and 18)
+R2 = 6
+R3 = 0
+R4 = 6
+R5 = 0
+R6 = 0
+R7 = 0
+==========================
+Program 5 (find the max in arr)
+.start 5
+
+.start
+IADD R1, R0, 25
+STD R1, 0(R0)
+IADD R1, R0, 67
+STD R1, 1(R0)
+IADD R1, R0, 12
+STD R1, 2(R0)
+IADD R1, R0, 89
+STD R1, 3(R0)
+IADD R1, R0, 34
+STD R1, 4(R0)
+IADD R7, R0, 5
+IADD R3, R0, 0
+LDD R6, 0(R3)
+INC R3
+max_loop: LDD R1, 0(R3)
+SUB R2, R6, R1
+JN update
+continue: INC R3
+SUB R4, R3, R7
+JZ done
+JMP max_loop
+update: IADD R6, R1, 0
+JMP continue
+done: OUT R6
+HLT
+
+R0 = 0
+R1 = 34 (last compared value)
+R2 = 55 (last comparison result)
+R3 = 5 (final index)
+R4 = 0 (exit condition)
+R5 = 0
+R6 = 89 (maximum value found)
+R7 = 5 (array size)
+
+Memory[0] = 25
+Memory[1] = 67
+Memory[2] = 12
+Memory[3] = 89
+Memory[4] = 34
+=================================
+Program 6 Count occurances
+.start 5
+
+.start
+IADD R1, R0, 5
+STD R1, 0(R0)
+IADD R1, R0, 3
+STD R1, 1(R0)
+IADD R1, R0, 5
+STD R1, 2(R0)
+IADD R1, R0, 7
+STD R1, 3(R0)
+IADD R1, R0, 5
+STD R1, 4(R0)
+IADD R7, R0, 5
+IADD R6, R0, 5
+IADD R3, R0, 0
+IADD R4, R0, 0
+count_loop: SUB R5, R3, R7
+JZ done
+LDD R1, 0(R3)
+SUB R2, R1, R6
+JZ increment
+no_inc: INC R3
+JMP count_loop
+increment: INC R4
+INC R3
+JMP count_loop
+done: OUT R4
+HLT
+R0 = 0
+R1 = 5 (last loaded value)
+R2 = 0 (last comparison: 5-5=0)
+R3 = 5 (final index)
+R4 = 3 (count of 5's: found at indices 0, 2, 4)
+R5 = 0 (exit condition: 5-5=0)
+R6 = 5 (search value)
+R7 = 5 (array size)
+Output = 3
+===============================
+program 7 binary search 
+.start 5
+
+.start
+IADD R1, R0, 10
+STD R1, 0(R0)
+IADD R1, R0, 30
+STD R1, 1(R0)
+IADD R1, R0, 20
+STD R1, 2(R0)
+IADD R1, R0, 40
+STD R1, 3(R0)
+IADD R1, R0, 50
+STD R1, 4(R0)
+IADD R6, R0, 30
+IADD R3, R0, 0
+IADD R7, R0, 5
+search: SUB R5, R3, R7
+JZ not_found
+LDD R1, 0(R3)
+SUB R2, R1, R6
+JZ found
+INC R3
+JMP search
+not_found: IADD R3, R0, 255
+found: OUT R3
+HLT
+
+Normal array [10,20,30,40,50]: R3 = 2, Output = 2
+Swapped array [10,30,20,40,50]: R3 = 1, Output = 1
+==================================================
+
+
+======================
+IADD R1, R0, 12
+IADD R2, R0, 8
+CALL deep_nest
+IADD R7, R3, 0
+IADD R1, R0, 15
+IADD R2, R0, 3
+CALL chain_calc
+IADD R6, R4, 0
+CALL final_test
+HLT
+deep_nest: IADD R4, R1, 0
+CALL nest2
+ADD R3, R3, R4
+CALL nest2
+ADD R3, R3, R2
+RET
+nest2: IADD R5, R2, 0
+CALL nest3
+ADD R3, R3, R5
+RET
+nest3: CALL nest4
+ADD R3, R3, R1
+RET
+nest4: CALL nest5
+ADD R3, R3, R2
+RET
+nest5: ADD R3, R1, R2
+RET
+chain_calc: CALL math1
+CALL math2
+CALL math3
+ADD R4, R3, R7
+RET
+math1: ADD R3, R1, R2
+CALL math_helper
+RET
+math2: SUB R3, R1, R2
+CALL math_helper
+RET
+math3: ADD R3, R1, R1
+RET
+math_helper: ADD R3, R3, R1
+RET
+final_test: IADD R1, R0, 20
+IADD R2, R0, 5
+CALL power_add
+IADD R3, R0, 99
+RET
+power_add: CALL adder
+CALL adder
+CALL adder
+RET
+adder: ADD R3, R1, R2
+RET
+-------
+R0 = 0 (always zero)
+
+R1 = 20 (set by final_test before calling power_add)
+
+R2 = 5 (set by final_test before calling power_add)
+
+R3 = 99 (set directly by final_test after power_add returns)
+
+R4 = 86 (from chain_calc: R3=30 after math3, then 30 + R7=56 = 86)
+
+R5 = 8 (saved from R2 in nest2, last value from deep_nest execution)
+
+R6 = 86 (copied from R4 after chain_calc completes)
+
+R7 = 56 (from deep_nest with R1=12, R2=8:
+         - nest5: 12+8=20
+         - nest4: 20+8=28
+         - nest3: 28+12=40
+         - nest2 (first): 40+8=48
+         - deep_nest: 48+12=60
+         - nest5: 12+8=20
+         - nest4: 20+8=28
+         - nest3: 28+12=40
+         - nest2 (second): 40+8=48
+         - deep_nest: 60 is overwritten, becomes 48+8=56)
+==========================================================
+IADD R1, R0, 10
+IADD R2, R0, 5
+CALL simple_func
+IADD R6, R3, 0
+IADD R1, R0, 3
+IADD R2, R0, 4
+CALL nested_func
+IADD R7, R3, 0
+CALL func_a
+CALL func_b
+HLT
+simple_func: ADD R3, R1, R2
+RET
+nested_func: IADD R4, R1, 0
+IADD R5, R2, 0
+CALL add_mult
+ADD R3, R3, R4
+RET
+add_mult: ADD R3, R1, R2
+ADD R3, R3, R1
+RET
+func_a: IADD R4, R0, 100
+RET
+func_b: IADD R5, R0, 200
+RET
+-----------------------
+R6 = 15 (10 + 5)
+R7 = 13 (3 + 4 + 3 + 3 = 13)
+R4 = 100
+R5 = 200
+============================
+IADD R1, R0, 8
+IADD R2, R0, 3
+CALL level1
+IADD R7, R3, 0
+IADD R1, R0, 5
+IADD R2, R0, 4
+CALL multiply
+IADD R6, R3, 0
+CALL complex_calc
+HLT
+level1: IADD R4, R1, 0
+CALL level2
+ADD R3, R3, R4
+RET
+level2: IADD R5, R2, 0
+CALL level3
+ADD R3, R3, R5
+RET
+level3: IADD R6, R1, 0
+CALL level4
+ADD R3, R3, R6
+RET
+level4: ADD R3, R1, R2
+RET
+multiply: IADD R3, R0, 0
+IADD R4, R0, 0
+mult_loop: SUB R5, R4, R1
+JZ mult_done
+ADD R3, R3, R2
+INC R4
+JMP mult_loop
+mult_done: RET
+complex_calc: IADD R1, R0, 6
+IADD R2, R0, 4
+CALL helper1
+CALL helper2
+ADD R3, R3, R7
+RET
+helper1: ADD R3, R1, R2
+CALL helper3
+RET
+helper2: SUB R3, R1, R2
+RET
+helper3: ADD R3, R3, R1
+RET
+-----------------
+R0 = 0 (always zero)
+
+R1 = 6 (set by complex_calc before calling helpers)
+
+R2 = 4 (set by complex_calc before calling helpers)
+
+R3 = 32 (from complex_calc: helper2 gives 6-4=2, then 2+R7=2+30=32)
+
+R4 = 5 (from multiply loop counter: counts 0→1→2→3→4→5)
+
+R5 = 0 (from multiply exit: SUB R5,R4,R1 = 5-5=0 triggers JZ mult_done)
+
+R6 = 20 (from multiply with R1=5, R2=4: 4+4+4+4+4=20)
+
+R7 = 30 (from level1 nested calls with R1=8, R2=3:
+         - level4: 8+3=11
+         - level3: 11+8=19
+         - level2: 19+3=22
+         - level1: 22+8=30)
+==============================================
