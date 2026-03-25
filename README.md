@@ -2,6 +2,8 @@
 
 A fully functional **5-stage pipelined RISC processor** designed and implemented in VHDL, featuring a custom 27-instruction ISA, hardware hazard detection, data forwarding, a hardware/software interrupt system, and a Python-based assembler.
 
+![Pipelined RISC CPU](https://github.com/user-attachments/assets/5b6884cc-6367-4962-9ce0-3c7939ae9bb8)
+
 ---
 
 ## Table of Contents
