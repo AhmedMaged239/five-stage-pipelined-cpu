@@ -1,3 +1,11 @@
+# Five-stage pipelined CPU | VHDL
+
+This is my fork of [our team’s repository](https://github.com/abdulrhman-dev/arch-pipelined-cpu). I tested our team’s 32-bit RISC processor. The project includes a 26-instruction set, hardware interrupts and a custom assembler.
+
+Compare [the annotated test cases](Test%20Cases.txt) with [the CPU](cpu.vhd). To follow a dependency between consecutive instructions, look at [hazard detection](Hazard%20Detection%20Unit.vhd) and [forwarding](Forward%20unit.vhd).
+
+## Team documentation
+
 # Pipelined RISC CPU — VHDL Implementation
 
 A fully functional **5-stage pipelined RISC processor** designed and implemented in VHDL, featuring a custom 27-instruction ISA, hardware hazard detection, data forwarding, a hardware/software interrupt system, and a Python-based assembler.
@@ -384,4 +392,3 @@ done:
 ### Deeply Nested Function Calls
 
 `Test Cases.txt` includes a 15-function deep-call chain test that validates correct CALL/RET stack behavior with forwarding, verifying that the stack pointer is correctly managed even with multiple consecutive `CALL` and `RET` instructions.
-
